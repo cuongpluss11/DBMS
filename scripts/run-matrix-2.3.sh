@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy ma trận đo mục 2.3 (Tầng 1, docs/scope-2-weeks.md) trên VM loadgen (chế độ remote, xem infra/aws/README.md).
+# Chạy ma trận đo mục 2.3 (Tầng 1) trên VM loadgen (chế độ remote, xem infra/aws/README.md).
 # Dùng:  scripts/run-matrix-2.3.sh <tidb|mysql> [--tier a|b|c|d|e|all] [--dry-run]
 # Chạy MỘT lần cho mỗi cụm: stack `tidb1` (1 TiKV) rồi `tidb3` (3 TiKV) với cùng cấu hình; hệ số tăng tốc tính ở
 # `flashsale report` (cặp theo từng nhóm). MySQL-chỉnh là mốc mở rộng dọc: chạy hai cỡ máy (xem bên dưới).

@@ -4,7 +4,7 @@
 
 Kiểm chứng rằng cơ chế idempotency và giao dịch giữ được INV1 (tồn không âm), INV2 (tồn đầu − tồn cuối = tổng số lượng trong đơn đã commit) và INV3 (mỗi yêu cầu thành công có đúng một đơn) khi **ứng dụng hoặc kết nối gặp sự cố**.
 
-**Mô hình lỗi công bố:** tiến trình ứng dụng chết hoặc mất kết nối trong lúc một yêu cầu đang chạy; DBMS và mạng giữa các node vẫn sống. **Không** mô phỏng DBMS chết, mất đĩa hay chia cắt mạng. Kết luận chỉ có giá trị trong phạm vi này (AGENTS.md mục 10).
+**Mô hình lỗi công bố:** tiến trình ứng dụng chết hoặc mất kết nối trong lúc một yêu cầu đang chạy; DBMS và mạng giữa các node vẫn sống. **Không** mô phỏng DBMS chết, mất đĩa hay chia cắt mạng. Kết luận chỉ có giá trị trong phạm vi này.
 
 ## Điểm ngắt
 

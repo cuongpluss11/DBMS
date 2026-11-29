@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy ma trận đo mục 2.2 (Tầng 1, docs/scope-2-weeks.md) cho MỘT hệ trên VM loadgen (chế độ remote).
+# Chạy ma trận đo mục 2.2 (Tầng 1) cho MỘT hệ trên VM loadgen (chế độ remote).
 # Dùng:  scripts/run-matrix-2.2.sh <mysql|mongo|tidb> [--tier t1|t2|t3|t4|c|all] [--dry-run]
 #   t1: P1 ở θ ∈ {0; 0,5; 0,7; 0,9; "1 món"} × {8; 64; 256} client; P0 ở θ ∈ {0; 0,9; "1 món"} × {8; 64}.
 #   t2: P1 so với P2 (N = 1, 3, 9, 27; có cấp mã theo lô B) ở θ=0,9 và "1 món", 64 client; đối chứng P2 không cấp

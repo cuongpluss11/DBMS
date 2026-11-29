@@ -55,7 +55,7 @@ for item in runs:
     src = Path("results") / run_id
     dst = out_root / run_id
     dst.mkdir(parents=True, exist_ok=True)
-    # Chỉ chép các file kết quả chính thức nhỏ gọn (không commit successful_new_orders.json vào Git theo AGENTS.md).
+    # Chỉ chép các file kết quả chính thức nhỏ gọn (không commit successful_new_orders.json vào Git).
     for name in ("manifest.json", "result.json", "result.csv", "tps_per_second.csv"):
         if (src / name).is_file():
             shutil.copy2(src / name, dst / name)
