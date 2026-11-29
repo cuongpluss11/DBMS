@@ -21,7 +21,7 @@ Ví dụ cho chuỗi đo MySQL (khớp ~/run_mysql_all.sh):
       results/official/2.3-aws/tidb1/runs results/official/2.3-aws/tidb3/runs \\
       --out results/official/2.3-aws/SUMMARY-speedup.md
 
-Không bao giờ chép successful_new_orders.json (dữ liệu thô lớn, AGENTS.md mục 4).
+Không bao giờ chép successful_new_orders.json (dữ liệu thô lớn).
 """
 import argparse
 from pathlib import Path

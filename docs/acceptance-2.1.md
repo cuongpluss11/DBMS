@@ -8,7 +8,7 @@ Ngày chạy 2026-11-20 và 2026-11-21 trên AWS `us-east-1c`, mỗi thành ph�
 
 **Cấu hình đo chính thức (khác Docker):** MySQL và MongoDB là một VM `c6i.4xlarge` giới hạn còn **12 vCPU / 24 GiB** (cpuset 0–11); TiDB gồm PD `c6i.large` (2 vCPU), TiDB server `c6i.xlarge` (4 vCPU) và 3 TiKV `m6i.large` (2 vCPU, 8 GiB mỗi nút) = **12 vCPU / 36 GiB**; mọi ổ dữ liệu gp3 **3000 IOPS / 125 MB/s**, cùng AZ. Máy tải `c6i.2xlarge` (8 vCPU) cho MySQL và `c6i.4xlarge` (16 vCPU) cho MongoDB ở 64–256 client và TiDB. Phiên bản: MySQL 8.4.8, MongoDB 8.0.20, TiDB/PD/TiKV v8.5.7. Độ bền: MySQL `innodb_flush_log_at_trx_commit=1` và `sync_binlog=1`; MongoDB `{w:"majority", j:true}`, cache WiredTiger 3 GiB; TiKV giữ đồng bộ log Raft mặc định, block cache 1 GiB, `max-replicas=1`. MySQL-mặc-định có buffer pool 128 MiB; MySQL-chỉnh 3 GiB. Manifest ghi `source_sha256` của mã nguồn (VM không có `.git` nên không có `git_commit`).
 
-| Tiêu chí (AGENTS.md mục 14) | Trạng thái | Bằng chứng |
+| Tiêu chí nghiệm thu | Trạng thái | Bằng chứng |
 | --- | --- | --- |
 | Phiên bản thực tế ba hệ | PASS | `dbms.version` trong manifest; TiDB `Release Version: v8.5.7`, ba store TiKV `8.5.7` |
 | Nạp và kiểm đếm 9 bảng/collection W=10 | PASS | `dataset_state.counts` giống nhau ở cả ba hệ: warehouse 10, item 100.000, district 100, stock 1.000.000, customer 300.000, history 300.000, orders 300.000, new_order 90.000, order_line 2.998.678 |
@@ -170,7 +170,7 @@ Chi tiết ở [assumptions.md](assumptions.md). Tóm tắt: loader Python thay 
 - Pin leader/Region, `SPLIT TABLE`, replica 3 của TiDB (thuộc 2.3).
 
 ## Tái hiện
-Xem [README](../README.md) và [trien-khai-2.1.md](trien-khai-2.1.md). Ví dụ baseline MySQL:
+Xem [README](../README.md). Ví dụ baseline MySQL:
 
 ```bash
 flashsale start mysql

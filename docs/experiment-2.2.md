@@ -1,6 +1,6 @@
-# Thực nghiệm 2.2 (Flash-sale: tranh chấp khóa) — trạng thái mã nguồn P0–P2
+# Thực nghiệm 2.2 (Flash-sale: tranh chấp khóa)
 
-Chưa có số đo nào của mục 2.2 trong repo. Tài liệu này mô tả phần đã có trong mã (P0, P1, P2, P3, cấp mã đơn theo lô, tải vòng mở); T4 (5 đòn bẩy) chưa làm. Khác biệt với tài liệu ý tưởng: xem phần "mục 2.2" của `docs/assumptions.md`.
+Tài liệu mô tả các cách trừ tồn kho (`p0` đến `p3`), cấp mã đơn theo lô, tải vòng mở, các đòn bẩy riêng từng hệ (T4) và kết quả đo trên AWS cho MySQL, MongoDB và TiDB. Dữ liệu gốc ở [`results/official/2.2-aws/`](../results/official/2.2-aws/). T3 (tải vòng mở) chưa đo trên TiDB. Khác biệt với tài liệu ý tưởng: xem phần "mục 2.2" của `docs/assumptions.md`.
 
 ## Biến thể trừ kho
 
@@ -68,7 +68,7 @@ Chỉ chứng minh mã chạy đúng trên AWS; chưa kết luận về hiệu q
 
 ## Kết quả đo chính thức trên TiDB (AWS, 2026-11-22)
 
-`results/official/2.2-aws/tidb3/`: 145 lượt trên cụm 3 TiKV (W = 10, `configs/hotspot.toml`): T1 (P1 ở 5 mức θ × 8/64/256 client và P0), T2 (P2 N ∈ {1,3,9,27} có/không cấp mã theo lô), lượt kiểm luật, T4 (đòn bẩy TiDB lạc quan/bi quan, khóa theo thứ tự). 138 lượt VALID; 7 lượt INVALID đều là P0 (đọc rồi ghi) vi phạm luật đối soát do mất cập nhật, đúng dự kiến và không xếp hạng. T3 (P3, tải vòng mở) chưa đo vì chờ chọn `T3_RATES`. Phân tích số liệu xem `SUMMARY.md` cùng thư mục; cảnh báo warmup (`WARMUP_MAY_BE_SHORT`) có ở nhiều lượt, cần xem trước khi kết luận.
+`results/official/2.2-aws/tidb3/`: 145 lượt trên cụm 3 TiKV (W = 10, `configs/hotspot.toml`): T1 (P1 ở 5 mức θ × 8/64/256 client và P0), T2 (P2 N ∈ {1,3,9,27} có/không cấp mã theo lô), lượt kiểm luật, T4 (đòn bẩy TiDB lạc quan/bi quan, khóa theo thứ tự). 138 lượt VALID; 7 lượt INVALID đều là P0 (đọc rồi ghi) vi phạm luật đối soát do mất cập nhật, đúng dự kiến và không xếp hạng. T3 (P3, tải vòng mở) chưa đo trên TiDB. Phân tích số liệu xem `SUMMARY.md` cùng thư mục; cảnh báo warmup (`WARMUP_MAY_BE_SHORT`) có ở nhiều lượt, cần xem trước khi kết luận.
 
 ## Kết quả đo chính thức trên MySQL (AWS, 2026-11-22)
 
@@ -107,7 +107,7 @@ TPS trung vị ba lần lặp (p99 trung vị, ms), một kho, P1 thiết kế (
 
 - **Không có điểm gãy rõ trong θ ∈ [0, 0,7]**; θ = 0,9 thấp hơn ~10% ở 64 client; "một món" thấp hơn θ = 0 khoảng 2,8 lần ở 64 client (673 so với 1.884).
 - **T2 (một món, 64 client, lô mã 50):** P2 N=27 đạt 3.955 TPS (5,9 lần P1 = 672,7), N=9 đạt 2.854, N=3 đạt 1.603, N=1 đạt 807,5 (N=1 có lô mã hơn P1 một ít). Không lô mã ở N=9: 1.893, thấp hơn có lô (2.854): cấp mã đơn cũng là điểm nóng. Ở θ = 0,9: N=1 có lô 2.638 (+55% so với P1 1.698), N=3 2.997, N=9 3.060, N=27 3.169.
-- **T4, MongoDB thiết kế (b) (không giao dịch nhiều tài liệu), P1:** một món 128 client 8.354 TPS (p99 30 ms) so với (a) 845 (p99 341 ms), gấp ~9,9 lần; 32 client 2.797 so với 560. θ = 0,9, 128 client: (b) 5.839 so với (a) 2.157 (2,7 lần); 32 client 1.977 so với 1.268. Mọi lượt (b) VALID. Giới hạn (b) đã nêu ở trên: chưa thử giết tiến trình giữa trừ kho và ghi đơn. **Lưu ý máy tải:** ở các lượt (b) 128 client CPU máy tải đạt 1.178–1.246% trên 1.600% (74–78%, sát ngưỡng 80% của AGENTS.md; `results/official/VERIFY.md`), nên 8.354 TPS có thể bị chặn một phần bởi load generator Python và là cận dưới của năng lực thật của (b); tỉ lệ 9,9× so với (a) vì vậy cũng là cận dưới.
+- **T4, MongoDB thiết kế (b) (không giao dịch nhiều tài liệu), P1:** một món 128 client 8.354 TPS (p99 30 ms) so với (a) 845 (p99 341 ms), gấp ~9,9 lần; 32 client 2.797 so với 560. θ = 0,9, 128 client: (b) 5.839 so với (a) 2.157 (2,7 lần); 32 client 1.977 so với 1.268. Mọi lượt (b) VALID. Giới hạn (b) đã nêu ở trên: chưa thử giết tiến trình giữa trừ kho và ghi đơn. **Lưu ý máy tải:** ở các lượt (b) 128 client CPU máy tải đạt 1.178–1.246% trên 1.600% (74–78%, sát ngưỡng 80% đặt ra cho máy tải; `results/official/VERIFY.md`), nên 8.354 TPS có thể bị chặn một phần bởi load generator Python và là cận dưới của năng lực thật của (b); tỉ lệ 9,9× so với (a) vì vậy cũng là cận dưới.
 - **P0 trên MongoDB:** cả 6 điểm P0 (θ = 0 và 0,9, 8 và 64 client; một món 8/64 client) VALID, lượt kiểm luật P0 cũng VALID. Giải thích có thể là giao dịch nhiều tài liệu của MongoDB phát hiện xung đột ghi (WriteConflict) khi hai giao dịch cùng sửa một dòng tồn kho, nên "đọc rồi ghi" không mất cập nhật; chưa kiểm chứng riêng (chưa đọc bộ đếm lỗi `write_conflict` theo lượt cho kết luận này).
 - **Hằng số p99 ~340–350 ms của (a) là tổng thời gian chờ retry, không phải độ trễ của DBMS:** p99 là độ trễ end-to-end gồm cả backoff. Tổng chờ của 5 lần retry là 10·(1+2+4+8+16) = 310 ms; các yêu cầu hết 5 lần retry vì `write_conflict` (khoảng 1% yêu cầu trở lên) kéo p99 lên ~345 ms. Dữ liệu (các lượt (a) vòng kín, `results/official/2.2-aws/mongo/`): retry < 1% → p99 11 ms (6 lượt); retry 1–10% → trung vị 67 ms; retry 10–25% → 114 ms; retry ≥ 25% → trung vị 345 ms (184–349, 69 lượt). Thiết kế (b) không có retry xung đột nên p99 20–50 ms. Đây là giải thích suy từ phép tính và phân nhóm theo retry, chưa phải thí nghiệm đổi backoff.
 - **Warmup:** `results/official/warmup-analysis-mongo.md`: 0/135 lượt ngoài khoảng ramp 0,9–1,1, trung vị ramp 1,00, CV trung vị 0,03; giữ warmup 30 giây.
