@@ -1,404 +1,294 @@
-# Kịch bản thuyết trình (12–15 phút), nội dung slide và kịch bản demo bảo vệ
+# Kịch bản thuyết trình (12–15 phút), nội dung slide và hướng dẫn chỉnh sửa Canva
 
-Tài liệu này phục vụ buổi bảo vệ Bài tập lớn môn Hệ quản trị cơ sở dữ liệu của Nhóm 16 (đề tài: *Phân tích và tối ưu hiệu năng giao dịch Flash-sale trên MySQL, MongoDB và TiDB*). Nội dung bám sát bản mẫu 21 slide Canva hiện có, bổ sung các điểm còn thiếu (dẫn chứng ngày sale 11-11, liên hệ thực tiễn Mục 2.7.4, lý do chọn 3 DBMS, lý do tùy biến TPC-C và slide demo đổi lược đồ) và tuân thủ quy tắc văn phong trực diện, ngắn gọn.
+Tài liệu này xây dựng lại bộ slide và kịch bản thuyết trình 12–15 phút cho buổi bảo vệ Bài tập lớn môn Hệ quản trị cơ sở dữ liệu của Nhóm 16 (đề tài: *Phân tích và tối ưu hiệu năng giao dịch Flash-sale trên MySQL, MongoDB và TiDB*).
 
-## 1. Phân bổ thời lượng tổng thể (mục tiêu 13,5 phút, dự phòng 1,5 phút)
+So với bản mẫu 21 slide Canva ban đầu, bản này lược bỏ toàn bộ 3 slide chèn video demo (Slide 11, 13, 17 cũ), thu gọn phần phụ Đổi lược đồ khi đang bán hàng về đúng 1 slide ngắn kèm demo nhẹ (tổng 1–1,5 phút), và dồn trọng tâm thời lượng (~8,5–9 phút) để phân tích sâu cơ chế nội tại cùng bằng chứng thực nghiệm của Mục 2.2–2.5.
 
-| Chặng | Slide Canva tương ứng | Nội dung trọng tâm | Thời lượng |
-| :--- | :--- | :--- | :---: |
-| 1. Mở đầu & bài toán | Slide 1–4 *(bổ sung 11-11 & Mục 2.7.4)* | Dẫn nhập từ đợt sale 11-11, 3 rủi ro trên 1 dòng tồn kho, liên hệ Shopify/Shopee/Alibaba Cloud, 4 mục tiêu | 2,0 phút |
-| 2. Ba DBMS & lý do chọn | Slide 5 | So sánh nhanh MySQL 8.4, MongoDB 8.0, TiDB 8.5 và lý do chọn 3 đại diện kiến trúc | 1,0 phút |
-| 3. TPC-C tùy biến & môi trường | Slide 6–8 | Lý do tùy biến TPC-C, 3 luật tồn kho, hạ tầng AWS `24 vCPU / 60 GiB / 3 GiB cache / 3.000 IOPS`, quy mô 839 + 159 lượt | 1,5 phút |
-| 4. Kết quả thực nghiệm nổi bật | Slide 9–17 *(rút gọn video cũ)* | Chẩn đoán nghẽn (2.2), kiểm chứng không bán vượt & chịu lỗi (2.3), chia slot & đánh đổi (2.4), mở rộng TiDB & `rf=3` (2.5) | 4,5 phút |
-| 5. Đổi lược đồ & Demo trực tiếp | Slide 18 + *Slide Demo 18b (mới)* | Kết quả E1/E2/E3 (Mục 2.6) và chạy demo trực tiếp bẫy MDL trên MySQL, gỡ bẫy, Lazy/Batch đối soát, đối chiếu TiDB Online DDL | 3,0 phút |
-| 6. Khuyến nghị & kết luận | Slide 19–21 | Ma trận khuyến nghị gắn với thực tiễn 2.7.4, 4 giới hạn trung thực, 3 ý đọng lại | 1,5 phút |
-| **Tổng cộng** | **21 slide (+1 slide Demo 18b)** | **Đủ thời gian cho demo trực tiếp mà không vượt trần 15 phút** | **13,5 phút** |
+## 1. Cấu trúc 18 slide và phân bổ thời lượng (mục tiêu 14 phút, dự phòng 1 phút)
 
-## 2. Chỉnh sửa nhanh cần cập nhật trên bản mẫu Canva hiện tại
+| Chặng | Slide mới | Ánh xạ từ 21 slide Canva cũ | Nội dung trọng tâm | Thời lượng |
+| :--- | :--- | :--- | :--- | :---: |
+| 1. Mở đầu & bài toán | Slide 1–4 | Giữ Slide 1–4 (bổ sung 11-11 & Mục 2.7.4 vào Slide 3) | Dẫn chứng 0h00 ngày 11-11, 3 rủi ro trên 1 dòng tồn kho, liên hệ Shopify/Shopee/Alibaba Cloud, 4 mục tiêu | 2,0 phút |
+| 2. Ba DBMS & phương pháp đo | Slide 5–8 | Giữ Slide 5–8 (bổ sung lý do chọn 3 hệ, lý do tùy biến TPC-C, Pilot & QC) | Kiến trúc 3 hệ, 3 luật tồn kho, 5 tùy biến TPC-C, hạ tầng AWS `24 vCPU / 60 GiB / 3 GiB / 3.000 IOPS`, quy mô 839 + 159 lượt | 2,5 phút |
+| 3. Thực nghiệm 1 (Mục 2.2) | Slide 9 | Nâng cấp Slide 9 | Chẩn đoán điểm nghẽn Hot SKU: vì sao `θ ≤ 0,7` đi ngang (`73%` chờ khóa nền), sụp `2,8–3,7×` ở "một món", `p99 ~345 ms` MongoDB và bẫy TPS ảo 256 client | 1,5 phút |
+| 4. Thực nghiệm 2 (Mục 2.3) | Slide 10–11 | Nâng cấp Slide 10 & 12 (**xóa Slide 11 & 13 video**) | Chứng minh không bán vượt (`p0` tồn không âm nhưng bán vượt `7,6×`, TiDB Pessimistic vs MongoDB Snapshot), chịu lỗi `SIGKILL` (76 & 95 lần + đối chứng âm 51 đơn trùng), khoảng hở nguyên tử Thiết kế (b) | 2,25 phút |
+| 5. Thực nghiệm 3 (Mục 2.4) | Slide 12–13 | Nâng cấp Slide 14 & 15 | Chứng minh chia slot `5,9–8,5×` + tách biến cấp mã theo lô `1,2–2,5×` (dịch chuyển nút cổ chai) + xử lý pha cạn kho; phân tích độ nhạy ngưỡng `p3` (`500` vs `1.000–2.000 ms`) và cơ chế riêng (`SP +69%` thật vs `NOWAIT −10%` đơn ảo, Thiết kế b `9,9×`, TiDB Optimistic sụp `−91%`) | 2,75 phút |
+| 6. Thực nghiệm 4 (Mục 2.5) | Slide 14–15 | Nâng cấp Slide 16 & **thay Slide 17 video bằng Slide 15 mới** | Ma trận tương tác 2×2 lặp 2 lần dựng cụm (`1,22–1,29×` vs `1,37–1,44×` vs `3,44–3,80×`), `AUTO_RANDOM` (`2,20× → 2,82×`), chu trình đảo thứ tự ABA `rf=3 → rf=1 → rf=3` (`−25–47%`, bằng chứng CPU Raft `200%` vs đĩa `39–48%`) | 2,0 phút |
+| 7. Mở rộng (Mục 2.6, phần phụ) | Slide 16 | Giữ gọn Slide 18 | 1 slide ngắn: bài toán 3 triệu dòng `order_line`, bẫy MDL `57 s → 2 s` vs TiDB `0 s`, Batch `1.000` vs Eager/Lazy, quy trình 4 bước và demo nhẹ 30–40 giây | 1,25 phút |
+| 8. Khuyến nghị & kết luận | Slide 17–18 | Gộp Slide 19–20 thành Slide 17, giữ Slide 21 làm Slide 18 | Ma trận quyết định gắn Mục 2.7.4, 4 giới hạn trung thực, 3 ý đọng lại | 1,25 phút |
+| **Tổng cộng** | **18 slide** | **Xóa 3 slide video, gộp 19–20, thêm 1 slide phân tích `rf=3`** | **Trọng tâm 8,5 phút vào phân tích cơ chế và chứng minh thực nghiệm 2.2–2.5** | **14,0 phút** |
 
-Bản mẫu Canva 21 slide đã có bố cục sáng rõ và số liệu khớp với báo cáo chính thức. Để khớp hoàn toàn với kịch bản 12–15 phút, chỉ cần điều chỉnh 5 điểm nhỏ:
+## 2. Danh sách thao tác sửa trực tiếp trên Canva
 
-1. **Slide 3 (`Bài toán: nhiều người, một món hàng`):** Thêm một dòng bối cảnh đầu slide về đợt sale 11-11 (ví dụ lúc 0h00 ngày 11-11, hàng nghìn người cùng bấm mua một mặt hàng giới hạn tồn kho) và một hộp nhỏ liên hệ thực tiễn Mục 2.7.4 (Shopify tách pool tồn kho trên MySQL ACID, Shopee tối ưu mô hình dữ liệu trên >20 cụm TiDB, Alibaba Cloud dùng Tair/Lua kèm hàng đợi bất đồng bộ).
-2. **Slide 5 (`Ba hệ, ba cách xử lý tranh chấp`):** Thêm một dòng ngắn nêu lý do chọn: MySQL 8.4 làm hệ đối chứng RDBMS đơn nút, MongoDB 8.0 đại diện NoSQL tài liệu (so hai thiết kế có và không giao dịch đa tài liệu), TiDB 8.5 đại diện NewSQL phân tán (Multi-Raft, Online DDL).
-3. **Slide 7 (`Đo thế nào để so sánh công bằng`):** Ghi cụ thể lý do tùy biến TPC-C (TPC-C chuẩn dùng phân phối `NURand` quá loãng và tự bù `+91` nên không tạo được điểm nóng hay hết hàng thực) cùng thông số `cache 3 GiB` và `EBS gp3 3.000 IOPS`.
-4. **Slide 11, 13, 17 (các khung chèn video):** Nếu đã trình diễn trực tiếp phần đổi lược đồ (~3 phút), nên chỉ chiếu ảnh chụp kết quả hoặc phát nhanh 15–20 giây ở Slide 11/13/17 (hoặc bỏ qua khi đang thuyết trình, giữ lại để mở khi hội đồng hỏi) để tổng thời gian không vượt 15 phút.
-5. **Slide 15 & Slide 18b (mới):** Trên Slide 15, đổi nhãn "MongoDB nhúng" thành "MongoDB nhúng (bỏ giao dịch đa tài liệu)" để tránh hiểu lầm về tách biến; sau Slide 18, chèn thêm 1 slide `Demo trực tiếp: Đổi lược đồ khi đang bán hàng` liệt kê 3 cảnh sẽ chạy trên màn hình.
+1. **Xóa 3 slide chèn video demo cũ:** Xóa Slide 11 (`Demo A`), Slide 13 (`Demo B`) và thay Slide 17 (`Demo: thêm TiKV và chia slot`) bằng slide phân tích sâu chi phí sao chép `rf=3` và đơn nhiều kho (Slide 15 mới).
+2. **Bổ sung bối cảnh và lý do thiết kế (Slide 3, 5, 7):** Thêm 1 dòng dẫn chứng ngày sale 11-11 cùng hộp liên hệ thực tiễn Mục 2.7.4 ở Slide 3; ghi rõ lý do chọn 3 DBMS ở Slide 5; ghi rõ lý do tùy biến TPC-C, thông số `3 GiB cache / 3.000 IOPS` và 2 bước kiểm soát chất lượng (`nofile 64.000`, `20↔24 vCPU`) ở Slide 7.
+3. **Đào sâu giải thích cơ chế và chứng minh giải pháp (Slide 9–15):** Mỗi slide thực nghiệm trình bày đủ 3 lớp gồm *số liệu đo chính -> giải thích cơ chế nội bộ DBMS -> bằng chứng tách biến hoặc đối chứng âm*.
+4. **Thu gọn Mục 2.6 về đúng 1 slide (Slide 16):** Giữ biểu đồ/số liệu gọn gàng, quy trình 4 bước và 1 hộp nhỏ cho demo nhẹ (chỉ mở nhanh MySQL Workbench 30–40 giây hoặc ảnh chụp `metadata_locks`).
+5. **Gộp Slide 19 và Slide 20 cũ thành Slide 17:** Đưa ma trận khuyến nghị đặt cạnh 4 giới hạn phạm vi để kết bài sắc gọn trong 1 phút.
 
-## 3. Nội dung trình bày ngắn gọn trên từng slide và lời dẫn (Speaker Notes)
+## 3. Nội dung chi tiết 18 slide và lời dẫn (Speaker Notes)
 
-Phần chữ trong khối trích dẫn là nội dung đặt trực tiếp trên slide (ngắn gọn, tối đa 3–5 ý/slide). Phần "Lời dẫn" là gợi ý cách nói tự nhiên theo đúng thời lượng.
+Phần trong khối trích dẫn là chữ đặt trên slide (ngắn gọn, sẵn sàng chép vào Canva). Phần "Lời dẫn" là gợi ý trình bày tự nhiên, giữ đúng nhịp 14 phút.
 
 ### Slide 1: Trang bìa (15 giây)
 
 > **Phân tích và tối ưu hiệu năng giao dịch Flash-sale trên MySQL, MongoDB và TiDB**
-> Nhóm 16: Nguyễn Mạnh Cường, Hoàng Xuân Lực, Tạ Duy Anh
-> GVHD: TS. Nguyễn Thị Cẩm Vân · Khoa CNTT, UET–VNU
+> Nhóm 16: Nguyễn Mạnh Cường (`24020052`), Hoàng Xuân Lực (`24020214`), Tạ Duy Anh (`24020025`)
+> GVHD: TS. Nguyễn Thị Cẩm Vân · Khoa CNTT, Trường ĐH Công nghệ – ĐHQGHN
 
-Lời dẫn: Kính chào cô và các bạn. Nhóm 16 trình bày đề tài *Phân tích và tối ưu hiệu năng giao dịch Flash-sale trên MySQL, MongoDB và TiDB*. Trong khoảng 13 đến 14 phút tới, nhóm đi từ bài toán ngày sale 11-11, cách thiết kế benchmark công bằng, các kết quả đo nổi bật, phần demo trực tiếp đổi lược đồ khi đang bán hàng và khuyến nghị triển khai.
+Lời dẫn: Kính chào cô và các bạn. Nhóm 16 trình bày đề tài *Phân tích và tối ưu hiệu năng giao dịch Flash-sale trên MySQL, MongoDB và TiDB*. Bài trình bày tập trung vào cơ chế gây nghẽn, bằng chứng thực nghiệm kiểm chứng tính đúng đắn, các giải pháp tối ưu trên ba hệ quản trị và phần mở rộng đổi lược đồ dưới tải.
 
 ### Slide 2: Mục lục trình bày (15 giây)
 
 > 1. Bài toán Flash-sale 11-11 và liên hệ thực tiễn
-> 2. Ba DBMS lựa chọn và lý do đối chiếu
-> 3. Benchmark TPC-C tùy biến và môi trường đo
-> 4. Kết quả thực nghiệm nổi bật (nghẽn, chống bán vượt, tối ưu, mở rộng TiDB)
-> 5. Đổi lược đồ khi đang bán hàng và Demo trực tiếp
-> 6. Khuyến nghị triển khai và giới hạn
+> 2. Ba DBMS lựa chọn, benchmark TPC-C tùy biến và thiết lập công bằng
+> 3. Chẩn đoán nghẽn Hot SKU (Mục 2.2)
+> 4. Chứng minh không bán vượt và không trùng đơn (Mục 2.3)
+> 5. Chứng minh giải pháp giảm nghẽn và mở rộng ngang TiDB (Mục 2.4–2.5)
+> 6. Mở rộng đổi lược đồ dưới tải (Mục 2.6) và khuyến nghị triển khai
 
-Lời dẫn: Bài trình bày gồm 6 phần theo mạch đặt vấn đề, thực nghiệm, demo trực tiếp và khuyến nghị.
+Lời dẫn: Bài thuyết trình đi qua 6 phần, dành hơn một nửa thời lượng cho việc giải thích cơ chế và chứng minh giải pháp từ dữ liệu thực nghiệm.
 
 ### Slide 3: Bài toán ngày sale 11-11 và liên hệ thực tiễn (1 phút)
 
-> **Bối cảnh 0h00 ngày 11-11:** Hàng nghìn người mua đồng thời cập nhật chung một dòng tồn kho `stock(w, i)` và ghi đơn hàng trong cùng giao dịch.
+> **Bối cảnh 0h00 ngày 11-11:** Hàng nghìn người mua cùng cập nhật chung một bản ghi tồn kho `stock(w, i)` và ghi đơn hàng trong cùng giao dịch.
 >
-> **Ba rủi ro xảy ra cùng lúc:**
+> **Ba rủi ro xảy ra đồng thời:**
 > - Nghẽn ghi: giao dịch xếp hàng chờ khóa hoặc bị hủy rồi thử lại liên tục.
-> - Lệch tồn kho (oversell): hai giao dịch ghi đè lên nhau làm số hàng đã bán lớn hơn số kho bị trừ.
-> - Trùng đơn: ứng dụng ngắt kết nối sau khi DB đã chốt, gửi lại tạo đơn thứ hai.
+> - Bán vượt tồn kho (oversell): ghi đè làm tổng hàng bán vượt lượng kho bị trừ.
+> - Trùng đơn: ứng dụng đứt kết nối sau khi DB đã chốt, gửi lại tạo đơn thứ hai.
 >
-> **Cách các nền tảng lớn xử lý (Mục 2.7.4):**
-> - Shopify: quay về MySQL ACID cho giữ hàng, tách tồn kho thành pool tối đa 1.000 dòng kèm `SKIP LOCKED` và đặt điều tiết biên Nginx/Lua.
-> - Shopee: chạy hơn 20 cụm TiDB (>400 nút) cho tải lớn và Online DDL, nhưng vẫn phải sửa mô hình dữ liệu khi chuyển từ MySQL.
-> - Alibaba Cloud: dùng Tair/Redis Lua trong RAM (>100.000 QPS) và hàng đợi bất đồng bộ, nhưng phải đối soát ranh giới để tránh lệch kho.
+> **Cách các nền tảng lớn giải quyết (Mục 2.7.4):**
+> - Shopify: bỏ Redis quay về MySQL ACID cho giữ hàng, tách tồn kho thành pool tối đa 1.000 dòng kèm `SKIP LOCKED` và điều tiết biên Nginx/Lua.
+> - Shopee: vận hành >20 cụm TiDB (>400 nút) cho tải lớn và Online DDL, nhưng phải tối ưu lại mô hình dữ liệu khi chuyển từ MySQL.
+> - Alibaba Cloud: dùng Tair/Redis Lua trong RAM (>100.000 QPS) và hàng đợi bất đồng bộ, đòi hỏi cơ chế đối soát xuyên hàng đợi để tránh lệch kho.
 
-Lời dẫn: Đúng 0 giờ ngày sale 11-11, hàng nghìn khách hàng cùng bấm mua một mẫu điện thoại hoặc voucher giảm sâu. Khác với tải bán hàng ngày thường trải đều trên hàng trăm nghìn mã hàng, Flash-sale dồn toàn bộ giao dịch ghi vào đúng một bản ghi tồn kho. Nếu xử lý kém, hệ thống sẽ nghẽn, bán vượt tồn kho hoặc tạo đơn trùng khi mạng chập chờn. Nhìn ra thực tế ở Mục 2.7.4, các nền tảng lớn chọn những hướng khác nhau: Shopify tách dòng tồn kho ngay trên MySQL ACID, Shopee dùng TiDB cho mở rộng ngang và đổi lược đồ nhưng vẫn phải chỉnh mô hình dữ liệu, còn Alibaba Cloud đẩy trừ kho lên RAM với Tair nhưng phải giải quyết bài toán đối soát xuyên hàng đợi. Đề tài này cô lập đúng tầng giao dịch CSDL bền vững để đo và đối chiếu trực tiếp những cơ chế đó.
+Lời dẫn: Đúng 0 giờ ngày sale 11-11, hàng nghìn khách hàng cùng bấm mua một mặt hàng giảm sâu. Tải bán hàng ngày thường trải đều trên hàng trăm nghìn mã hàng, còn Flash-sale dồn toàn bộ giao dịch ghi vào đúng một dòng tồn kho. Nếu xử lý kém, hệ thống sẽ nghẽn, bán vượt kho hoặc sinh đơn trùng khi mạng lỗi. Đối chiếu thực tế ở Mục 2.7.4, các hãng lớn đi theo những hướng khác nhau: Shopify tách dòng tồn kho ngay trên MySQL ACID, Shopee chạy TiDB phân tán nhưng vẫn phải sửa mô hình dữ liệu, còn Alibaba Cloud trừ kho trong RAM bằng Tair nhưng phải giải bài toán đối soát giữa lớp đệm và CSDL đơn hàng. Nhóm cô lập đúng tầng giao dịch CSDL bền vững để đo và lý giải tận gốc các cơ chế này.
 
-### Slide 4: Bốn nhóm câu hỏi nghiên cứu (30 giây)
+### Slide 4: Bốn câu hỏi nghiên cứu trọng tâm (30 giây)
 
-> **Mục tiêu:** Giảm nghẽn mà vẫn đúng từng đơn, kết luận bằng số đo thực nghiệm.
-> 1. Nghẽn do đâu? (Mục 2.2) Tải lệch tới mức nào thì sụp và mỗi hệ nghẽn theo cơ chế gì.
-> 2. Giảm nghẽn mà vẫn đúng? (Mục 2.3–2.4) Không bán vượt, không trùng đơn kể cả khi tiến trình ứng dụng bị giết đột ngột.
-> 3. Mở rộng ngang TiDB giúp gì, tốn gì? (Mục 2.5) Thêm từ 1 lên 3 TiKV và bật sao chép `rf=3`.
-> 4. Đổi lược đồ khi đang bán hàng? (Mục 2.6) Thêm cột và chuyển dữ liệu 3 triệu dòng với mức gián đoạn thấp nhất.
+> **Mục tiêu:** Chứng minh giải pháp giảm nghẽn mà vẫn đúng từng đơn bằng số liệu thực nghiệm và đối chứng cơ chế.
+> 1. Nghẽn do đâu khi nhiều người cùng mua một món? (Mục 2.2)
+> 2. Làm sao không bán vượt, không trùng đơn kể cả khi ứng dụng bị giết đột ngột? (Mục 2.3)
+> 3. Tối ưu nào thực sự giảm nghẽn và khi nào chi phí vượt lợi ích? (Mục 2.4)
+> 4. Thêm TiKV và bật `rf=3` trên TiDB giúp gì, tốn gì? (Mục 2.5) · Mở rộng: Đổi lược đồ khi đang bán hàng (Mục 2.6)
 
-Lời dẫn: Toàn bộ thực nghiệm xoay quanh 4 trục câu hỏi: chẩn đoán nghẽn, tối ưu mà vẫn bảo toàn tính đúng đắn, định lượng mở rộng ngang và chi phí sao chép trên TiDB, cuối cùng là đổi lược đồ trực tuyến ngay khi đang có tải.
+Lời dẫn: Bốn trục nghiên cứu chính đi từ chẩn đoán nghẽn, chứng minh tính đúng đắn, tách hiệu quả từng giải pháp tối ưu đến mở rộng ngang và chi phí sao chép trên TiDB, kèm phần mở rộng đổi lược đồ.
 
-### Slide 5: Ba DBMS lựa chọn và lý do sử dụng (1 phút)
+### Slide 5: Ba DBMS lựa chọn và lý do đối chiếu (45 giây)
 
 > | Tiêu chí | MySQL 8.4.8 (InnoDB) | MongoDB 8.0.20 (WiredTiger) | TiDB v8.5.7 (TiDB/PD/TiKV) |
 > | :--- | :--- | :--- | :--- |
-> | Vai trò và lý do chọn | Hệ đối chứng RDBMS đơn nút, phổ biến trong thương mại điện tử | Đại diện NoSQL tài liệu; đo cả hai thiết kế: đa tài liệu (a) và nhúng bỏ đa giao dịch (b) | Đại diện NewSQL phân tán, tương thích SQL/ACID, có Multi-Raft và Online DDL |
-> | Kiểm soát đồng thời | MVCC + khóa dòng 2PL (xếp hàng chờ) | MVCC + phát hiện xung đột ghi (hủy và thử lại) | MVCC (TSO) + khóa bi quan hoặc lạc quan + 2PC |
-> | Điểm nghẽn dự kiến | Hàng chờ khóa trên dòng nóng | Bão `WriteConflict` và backoff | Region nóng trên 1 nút TiKV, chi phí phối hợp |
+> | Lý do lựa chọn | Hệ đối chứng RDBMS đơn nút quen thuộc | Đại diện NoSQL tài liệu; đối chiếu Thiết kế (a) đa giao dịch và (b) nhúng bỏ đa giao dịch | Đại diện NewSQL phân tán, tương thích SQL/ACID, có Multi-Raft và Online DDL |
+> | Kiểm soát xung đột ghi–ghi | MVCC + khóa dòng bi quan 2PL (xếp hàng chờ) | MVCC + phát hiện xung đột ghi mức tài liệu (hủy và thử lại) | MVCC (TSO) + khóa bi quan hoặc lạc quan + Percolator 2PC |
+> | Nút thắt dự kiến | Hàng chờ khóa `X,REC_NOT_GAP` | Bão `WriteConflict` và backoff | Region nóng trên 1 TiKV Leader, chi phí 2PC/Raft |
 
-Lời dẫn: Nhóm chọn 3 hệ đại diện cho 3 trường phái kiến trúc để đặt lên cùng một bàn cân. MySQL 8.4 InnoDB là hệ đối chứng quen thuộc, dùng khóa dòng bi quan 2PL. MongoDB 8.0 đại diện NoSQL hướng tài liệu, cho phép so sánh trực tiếp giữa giao dịch đa tài liệu (giữ đủ ACID) và thiết kế nhúng bỏ giao dịch đa tài liệu (ưu tiên tốc độ). TiDB 8.5 đại diện NewSQL phân tán với tầng SQL tách khỏi lưu trữ TiKV chạy Multi-Raft và Online DDL. Cả ba đều dùng MVCC, nhưng MVCC chỉ giúp đọc không chặn ghi, còn Flash-sale là xung đột ghi với ghi nên mỗi hệ phản ứng rất khác nhau.
+Lời dẫn: Nhóm chọn ba đại diện cho ba trường phái kiến trúc: MySQL 8.4 làm hệ đối chứng RDBMS đơn nút, MongoDB 8.0 đại diện NoSQL hướng tài liệu với hai cách thiết kế có và không giao dịch đa tài liệu, và TiDB 8.5 đại diện NewSQL phân tán. Cả ba đều dùng MVCC, nhưng MVCC chỉ ngăn đọc chặn ghi, còn Flash-sale là xung đột ghi với ghi trên cùng bản ghi nên ba hệ phải chọn hai triết lý trái ngược: xếp hàng chờ khóa (2PL) hoặc hủy và thử lại (WriteConflict).
 
-### Slide 6: Ba luật bất biến và 4 phương pháp trừ tồn kho (45 giây)
+### Slide 6: Ba luật bất biến và 4 biến thể trừ tồn kho (45 giây)
 
-> **Ba luật kiểm tra tự động sau mỗi lượt (sai 1 luật là loại `INVALID`):**
-> 1. Không âm kho (INV1): `s_quantity >= 0` (và mọi slot `>= 0`).
-> 2. Khớp sổ sách (INV2): `tồn đầu - tồn cuối = tổng ol_quantity` cộng trực tiếp từ bảng `order_line`.
-> 3. Không trùng đơn (INV3): tập `request_id` nhận `ACK` khớp 1-1 với `orders` (`UNIQUE(request_id)`).
+> **Ba luật kiểm định độc lập sau mỗi lượt (2 lớp: Python validator + truy vấn `doc_reconciliation` trên DB):**
+> 1. Không âm kho (`INV1`): mọi `s_quantity >= 0` và mọi `ss_quantity >= 0`.
+> 2. Khớp sổ sách (`INV2`): `tồn đầu - tồn cuối = tổng ol_quantity` cộng trực tiếp từ `order_line` (kiểm đủ `1..o_ol_cnt`, không có dòng mồ côi).
+> 3. Không trùng đơn (`INV3`): tập `request_id` ứng dụng nhận `ACK` khớp 1-1 với `orders` (`UNIQUE(request_id)`).
 >
-> **Các cách trừ kho đem so sánh:**
-> - `p0` Đọc rồi ghi đè (không khóa, dùng làm đối chứng lỗi).
-> - `p1` Trừ có điều kiện (`UPDATE ... WHERE s_quantity >= q`).
-> - `p2` Chia tồn kho thành `N` slot (`1, 3, 9, 27`) kèm cấp mã đơn theo lô `50`.
-> - `p3` Chia slot kèm điều tiết tải thích ứng theo `p99` ở tầng ứng dụng.
+> **Bốn phương pháp trừ kho đối chiếu:**
+> - `p0` Đọc rồi ghi đè: đọc không khóa rồi ghi hằng số (đối chứng lỗi mất cập nhật).
+> - `p1` Trừ có điều kiện: `UPDATE ... SET s_quantity = s_quantity - q WHERE ... AND s_quantity >= q`.
+> - `p2` Chia slot: tách dòng nóng thành `N` dòng `stock_slot` (`N = 1, 3, 9, 27`) kèm cấp mã đơn theo lô `50`.
+> - `p3` Chia slot + điều tiết tải vòng mở: AIMD hạ mức đồng thời khi `p99` hoặc tỉ lệ hủy vượt ngưỡng.
 
-Lời dẫn: Để kết quả tốc độ có ý nghĩa, mọi lượt đo đều phải vượt qua 3 luật kiểm tra tự động: không âm kho, khớp sổ cộng trực tiếp từ chi tiết đơn hàng `order_line`, và không trùng `request_id`. Bốn phương pháp trừ kho đi từ cách làm sai để đối chứng (`p0`), mốc an toàn (`p1`), đến chia slot (`p2`) và chia slot kèm điều tiết (`p3`).
+Lời dẫn: Mọi con số hiệu năng chỉ được chấp nhận khi đạt cả 3 luật bất biến sau mỗi lượt chạy, kiểm chéo độc lập bằng cả Python validator lẫn truy vấn trực tiếp trên DBMS. Sai bất kỳ luật nào, lượt đo bị gắn nhãn `INVALID` và loại khỏi bảng hiệu năng.
 
-### Slide 7: Benchmark TPC-C tùy biến và thiết lập môi trường công bằng (1 phút)
+### Slide 7: Benchmark TPC-C tùy biến, môi trường AWS và kiểm soát nhiễu (1 phút)
 
-> **Vì sao kế thừa nhưng phải tùy biến TPC-C?**
-> - TPC-C chuẩn chọn mặt hàng quá loãng (`NURand` trên 100.000 món) và tự bù `+91` khi tồn `< 10`, nên không tạo được điểm nóng hay hết hàng thực.
-> - Nhóm giữ lược đồ 9 bảng TPC-C (`W=10` ở 2.2–2.4 và 2.6; `W=12` ở 2.5) và chỉnh 5 điểm: `New-Order` 1–5 món (tỉ lệ 1:1 với `Payment`), tách chế độ đo tốc độ (tồn `10^9`) và kiểm hết hàng (tồn `1.000`), bỏ cập nhật `w_ytd/d_ytd`, tắt FK + thêm `UNIQUE(request_id)`, chọn món theo Zipf `θ ∈ {0; 0,5; 0,7; 0,9}` qua hoán vị cố định và chế độ "một món".
+> **Vì sao tùy biến TPC-C?** TPC-C chuẩn chọn món theo `NURand` trên 100.000 mặt hàng quá loãng và tự bù `+91` khi tồn `< 10` nên không tạo được điểm nóng hay hết hàng. Nhóm giữ 9 bảng TPC-C (`W=10` ở 2.2–2.4 & 2.6; `W=12` ở 2.5) và chỉnh 5 điểm:
+> - `New-Order` 1–5 món (tỉ lệ 1:1 với `Payment`); tách chế độ đo tốc độ (tồn `10^9`) và kiểm hết hàng (tồn `1.000`); bỏ cập nhật `w_ytd/d_ytd`; tắt FK + thêm `UNIQUE(request_id)`; phân phối Zipf `θ ∈ {0; 0,5; 0,7; 0,9}` qua hoán vị theo seed + chế độ "một món".
 >
-> **Môi trường AWS công bằng (Mục 2.2–2.5):**
-> - Cùng ngân sách `24 vCPU / 60 GiB RAM` mỗi hệ (TiDB: `16` SQL + `2` PD + `3×2` TiKV), máy tải Python riêng `16 vCPU`.
-> - Cùng bộ nhớ đệm `3 GiB` (buffer pool / WiredTiger / 3×1 GiB block cache), đĩa EBS gp3 `3.000 IOPS` (dưới mức cơ bản 3.600 IOPS của nút nhỏ để tránh tụt tín chỉ burst).
-> - Cùng độ bền ghi đĩa đồng bộ (`flush=1, sync_binlog=1` / `{w: majority, j: true}` / Raft sync); mỗi điểm lặp 3 lần (`30 s` khởi động + `60 s` đo), báo cáo trung vị.
+> **Thiết lập công bằng trên AWS đa VM (Mục 2.2–2.5):**
+> - Cùng ngân sách `24 vCPU / 60 GiB RAM` (TiDB: `16` SQL + `2` PD + `3×2` TiKV), máy tải Python riêng `16 vCPU` (`CPU < 80%`).
+> - Cùng bộ nhớ đệm `3 GiB` (nâng từ 128 MiB sau Pilot cho thấy MySQL mặc định nghẽn đĩa +60% TPS khi lên 3 GiB); đĩa EBS gp3 cố định `3.000 IOPS` (dưới baseline `3.600 IOPS` của nút TiKV để tránh tụt tín chỉ burst).
+> - Cùng ghi bền đồng bộ (`flush=1, sync_binlog=1` / `{w: majority, j: true}` / Raft sync); 3 lần lặp (`30 s` warmup + `60 s` đo), báo cáo trung vị + `min–max`.
+> - **Tự phát hiện & sửa lỗi đo:** nâng `nofile` MongoDB `1.024 → 64.000` (đo lại 27 lượt ở 256c, lỗi giảm `23.613 → 0`); chạy đảo thứ tự MySQL `20 → 24 → 20 vCPU` loại biến nhiễu buffer pool.
 
-Lời dẫn: Nhóm kế thừa lược đồ 9 bảng của TPC-C để giữ độ phức tạp nghiệp vụ, nhưng phải tùy biến vì TPC-C chuẩn phân tán mặt hàng quá đều và tự cộng bù tồn kho `+91` nên không tái hiện được cảnh tranh mua hay hết hàng. Trên AWS, cả ba hệ được khóa chung ngân sách 24 vCPU, 60 GiB RAM, 3 GiB cache, ổ đĩa 3.000 IOPS và bắt buộc ghi nhật ký xuống đĩa trước khi xác nhận đơn. Kết quả chính gồm 839 lượt đo trên AWS, 159 lượt sơ bộ đổi lược đồ trên Docker, và toàn bộ 285 ô số liệu trong tài liệu đã được script kiểm chéo tự động với 0 sai lệch.
+Lời dẫn: Nhóm kế thừa 9 bảng TPC-C để giữ độ phức tạp nghiệp vụ nhưng tùy biến 5 điểm để ép tranh chấp cực đoan và tái lập chính xác dãy yêu cầu giữa ba hệ. Ba quyết định hạ tầng quan trọng đều rút từ các thí nghiệm Pilot: cấp đồng bộ `3 GiB` cache cho cả ba hệ thay vì để MySQL ở mặc định `128 MiB`; giữ đĩa `3.000 IOPS` vì nút TiKV chỉ duy trì bền vững `3.600 IOPS`, đặt `10.000 IOPS` sẽ tụt burst sau 30 phút làm mất khả năng tái lập; và chủ động sửa triệt để lỗi `nofile` ở 256 client MongoDB cùng phép đo kiểm soát `20 → 24 → 20 vCPU` trên MySQL.
 
-### Slide 8: Chuyển tiếp sang phần thực nghiệm (10 giây)
+### Slide 8: Chuyển tiếp, quy mô bằng chứng thực nghiệm (15 giây)
 
-> **839** lượt đo chính thức AWS · **3** DBMS cùng ngân sách · **6/6** kịch bản tiêm lỗi đạt · **159/159** lượt đổi lược đồ hợp lệ (sơ bộ)
+> - **839** lượt đo chính thức AWS (`825 VALID`, `14 INVALID` rơi duy nhất vào đối chứng sai `p0`)
+> - **285 / 285** ô số liệu đối chiếu tự động từ CSV/JSON gốc: **0 sai lệch** (`verify_doc_numbers.py`)
+> - **6 / 6** kịch bản tiêm lỗi xác định đạt + kiểm chứng `SIGKILL` có đối chứng âm
+> - **159 / 159** lượt `VALID` cho mở rộng đổi lược đồ trên Docker (gắn nhãn *sơ bộ*)
 
-Lời dẫn: Sau đây là 5 nhóm kết quả thực nghiệm chính.
+Lời dẫn: Toàn bộ các kết luận tiếp theo đều dựa trên 839 lượt đo chính thức trên AWS, 159 lượt sơ bộ đổi lược đồ và được kiểm chéo tự động 285 ô số liệu không có sai lệch.
 
-### Slide 9: Thực nghiệm 1 (Mục 2.2) chẩn đoán điểm nghẽn Hot SKU (1 phút)
+### Slide 9: Thực nghiệm 1 (Mục 2.2), chẩn đoán nghẽn Hot SKU và bẫy "TPS ảo" (1,5 phút)
 
-> **TPS ở 64 client (giảm `2,8–3,7×` khi dồn vào 1 món):**
-> - MySQL: `1.416` (`θ=0`) → `426` (một món), **97%** thời gian client là chờ khóa dòng, `0%` hủy.
-> - MongoDB (a): `1.884` → `673`, **`75.207`** lỗi `write_conflict`/lượt, `40,4%` phải thử lại, `p99 ~345 ms`.
-> - TiDB: `956` → `255`, xếp hàng tại 1 Region nóng, `0%` hủy.
+> **Biểu đồ TPS ở 64 client (giảm `2,8–3,7×` khi dồn vào "một món"):**
+> - `θ = 0 → 0,7` gần như đi ngang: MySQL `1.416 → 1.392`, MongoDB `1.884 → 1.867`, TiDB `956 → 983`.
+> - Chế độ "một món": MySQL **`426`** (`↓3,3×`), MongoDB **`673`** (`↓2,8×`), TiDB **`255`** (`↓3,7×`).
 >
-> **Cảnh báo "TPS ảo" ở 256 client (chế độ một món):**
-> - MongoDB tăng TPS tổng từ `673` lên `1.153`, nhưng **số đơn đặt hàng thành công giảm từ `16.385` xuống `15.096`** (`72%` yêu cầu đặt hàng thất bại sau 5 lần thử lại; phần tăng đến từ `Payment`).
+> **Ba phát hiện cơ chế đằng sau con số:**
+> 1. Vì sao `θ ≤ 0,7` đi ngang? Ở 1 kho, mọi `New-Order` tranh 10 bộ đếm `district.d_next_o_id` (chờ khóa nền MySQL đã là **`73%`** ngay tại `θ = 0`), che khuất tranh chấp nhẹ trên `stock`. Đến "một món", 1 dòng `stock` tuần tự hóa hệ thống, đẩy chờ khóa dòng lên **`97%`** (`0%` abort).
+> 2. Vì sao `p99` MongoDB luôn dừng quanh `~345 ms`? WiredTiger ném **`75.207` lỗi `write_conflict`/lượt** (`40,4%` retry). Năm bậc backoff lũy thừa (`10+20+40+80+160 = 310 ms`) cộng thời gian thực thi ghìm chặt `p99` ở `338–354 ms`.
+> 3. Bẫy "TPS ảo" ở 256 client: MongoDB tăng TPS tổng `673 → 1.153`, nhưng **số đơn đặt hàng thành công giảm từ `16.385` xuống `15.096`** (`72%` yêu cầu đặt hàng thất bại sau 5 lần retry; phần TPS tăng hoàn toàn do `Payment` không đụng món nóng tăng `23.977 → 54.052`).
 
-Lời dẫn: Khi tăng độ lệch Zipf từ `0` đến `0,7`, TPS cả ba hệ gần như đi ngang vì tranh chấp nhẹ trên kho bị che bởi điểm nóng phụ là 10 bộ đếm quận `district`. Điểm gãy chỉ lộ rõ ở chế độ "một món", làm TPS sụt từ 2,8 đến 3,7 lần. Mỗi hệ nghẽn theo đúng cơ chế nội tại: MySQL xếp hàng chờ khóa chiếm tới 97% thời gian client nhưng không hủy đơn; MongoDB vấp hơn 75 nghìn lỗi `write_conflict` mỗi phút, đến 256 client thì 72% yêu cầu đặt hàng bị hủy dù TPS tổng trông tăng nhờ giao dịch `Payment` không đụng món nóng. Vì vậy không thể đánh giá Flash-sale chỉ bằng TPS tổng.
+Lời dẫn: Nhìn vào biểu đồ, điểm đáng chú ý đầu tiên là từ `θ = 0` đến `0,7`, thông lượng cả ba hệ hầu như không giảm. Nguyên nhân nằm ở cấu hình một kho: mọi đơn hàng phải khóa 10 dòng `district` để lấy mã đơn, tạo nền chờ khóa sẵn 73% trên MySQL ngay ở tải đều, che khuất tranh chấp nhỏ trên `stock`. Chỉ khi tất cả 64 client đâm vào đúng một mặt hàng, hàng chờ khóa trên dòng `stock` mới hoàn toàn tuần tự hóa hệ thống: MySQL dành 97% thời gian client để chờ khóa nhưng không hủy đơn nào; TiDB đi ngang tuyệt đối ở ~255 TPS và đẩy `p99` lên 2,27 giây; còn MongoDB rơi vào bão `75.207` lỗi `write_conflict` mỗi phút với `p99` bị ghìm bởi chính tổng thời gian 5 bậc backoff `310 ms`. Đặc biệt ở 256 client, TPS tổng của MongoDB trông tăng lên `1.153`, nhưng tách riêng giao dịch mới thấy số đơn đặt thành công lại giảm từ `16.385` xuống `15.096` vì 72% yêu cầu đặt hàng thất bại, còn `Payment` chạy bù kéo TPS tổng lên. Đây là bằng chứng đầu tiên cho thấy đo Flash-sale bằng TPS tổng rất dễ ngộ nhận.
 
-### Slide 10 và Slide 12: Thực nghiệm 2 (Mục 2.3) không bán vượt và không trùng đơn khi có sự cố (1 phút)
+### Slide 10: Thực nghiệm 2a (Mục 2.3.1), không bán vượt và cơ chế trái ngược TiDB vs MongoDB (1,25 phút)
 
-*(Lướt nhanh Slide 11 và 13 hoặc mở ảnh tĩnh 10 giây để giữ thời lượng cho Demo đổi lược đồ)*
-
-> **Kiểm chứng đọc rồi ghi đè (`p0`):**
-> - MySQL: **7/7 lượt `INVALID`** (`1.328` dòng lệch sổ).
-> - TiDB: **7/7 lượt `INVALID`** (`1.031` dòng lệch sổ).
-> - Ở tồn `1.000`, `s_quantity` cuối vẫn bằng `0` (INV1 vẫn đạt) nhưng bán vượt tới `~7.600` món (gấp **7,6×** tồn thực).
-> - MongoDB giao dịch: **0/21 `INVALID`** nhờ phát hiện xung đột ghi trên snapshot (`WriteConflict`).
-> - Các cách có bảo vệ: **100% `VALID`** (gồm `27/27` lượt bán đến hết hàng thực).
+> **Kết quả đối chứng đọc rồi ghi đè (`p0`) và các cách có bảo vệ:**
+> | Hệ DBMS | Lượt `p0` sai | Dòng lệch INV2 | Ở tồn `1.000`: tồn cuối / tổng đã bán | Các cách có bảo vệ (`p1`, `p2`, `p3`) |
+> | :--- | :---: | :---: | :--- | :---: |
+> | MySQL 8.4 | **7 / 7 `INVALID`** | `1.328` | Tồn cuối = `0` (**INV1 PASS**), bán **`7.629`** (**vượt 7,63×**) | `100% VALID` (27/27 hết hàng thực) |
+> | TiDB 8.5 (`pessimistic`) | **7 / 7 `INVALID`** | `1.031` | Tồn cuối = `0` (**INV1 PASS**), bán **`7.586`** (**vượt 7,59×**) | `100% VALID` |
+> | MongoDB 8.0 (`snapshot`) | **0 / 21 `INVALID`** | `0` | Khớp đúng `1.000` (`179–189` đơn) | `100% VALID` |
 >
-> **Giết tiến trình ứng dụng (`SIGKILL`, TiDB AWS `rf=3`):**
-> - Có bảo vệ (`UNIQUE(request_id)` + tra cứu DB trước khi thử lại): **0 vi phạm** qua **76** và **95** lần bị giết ngay sau `COMMIT`.
-> - Đối chứng âm (tắt chống trùng): sinh ngay **51 đơn trùng** và **56 thanh toán trùng**.
-> - MongoDB nhúng (bỏ đa giao dịch): vi phạm INV2 nếu tiến trình chết giữa bước trừ kho và chèn đơn.
+> **Giải thích hai câu hỏi cốt lõi:**
+> - Vì sao `s_quantity` không âm mà vẫn bán vượt gấp 7,6 lần? Do ứng dụng kiểm `current >= qty` trước khi ghi hằng `current - qty` (luôn `>= 0`), nhưng 8 client cùng đọc `500` và lần lượt ghi đè `495` làm 8 đơn cùng chốt mà kho chỉ giảm 1 lần. Do đó Luật 1 (`>= 0`) là chưa đủ; bắt buộc có Luật 2 cộng trực tiếp từ `order_line`.
+> - Vì sao TiDB và MongoDB cùng đọc snapshot nhưng kết quả trái ngược? TiDB chế độ `pessimistic` giữ đúng ngữ nghĩa MySQL: `SELECT` đọc snapshot cũ (`start_ts`), còn `UPDATE` chuyển sang *current read* mà không kiểm xung đột với `start_ts` nên ghi đè mất cập nhật. Ngược lại, WiredTiger áp dụng *First-Updater-Wins* so với `read_timestamp`, hủy ngay giao dịch đến sau bằng `WriteConflict` (`3.075–78.699` lỗi/lượt). *(Không dựa vào cơ chế ngầm để viết `p0`; luôn dùng cập nhật nguyên tử có điều kiện `p1`.)*
 
-Lời dẫn: Ở Mục 2.3, nhóm kiểm chứng cả cách viết sai lẫn sự cố thật. Khi đọc rồi ghi đè (`p0`), MySQL và TiDB đều sai 100% vì `SELECT` đọc snapshot cũ còn `UPDATE` ghi đè trực tiếp. Ở tồn 1.000, tồn kho cuối vẫn bằng 0 nhưng bán vượt tới gấp 7,6 lần, cho thấy Luật 1 không âm kho là chưa đủ nếu thiếu Luật 2 đối soát từ `order_line`. Khi giết tiến trình đột ngột ngay sau lúc DB đã commit, cơ chế `UNIQUE(request_id)` kết hợp đọc đối chiếu giữ 0 đơn trùng qua 76 và 95 lần đánh trúng cửa sổ lỗi, trong khi tắt lớp bảo vệ này lập tức làm xuất hiện 51 đơn trùng.
+Lời dẫn: Sang Mục 2.3, nhóm kiểm chứng tính đúng đắn bằng cách chủ động chạy cả mẫu viết sai `p0` (đọc rồi ghi đè). Kết quả cho thấy hai điểm rõ ràng. Thứ nhất, trên lượt tồn nhỏ 1.000 sản phẩm, cả MySQL và TiDB đều kết thúc với tồn kho bằng 0 (tức Luật 1 không âm kho vẫn đạt), nhưng cộng trực tiếp từ bảng `order_line` lại ghi nhận hơn 7.580 sản phẩm đã bán, tức bán vượt gấp 7,6 lần tồn kho thực. Điều này chứng minh nếu chỉ kiểm tra tồn kho không âm sẽ bỏ lọt hoàn toàn lỗi bán vượt. Thứ hai, dù TiDB và MongoDB đều dùng snapshot isolation, TiDB chế độ bi quan giữ đúng hành vi MySQL là cho phép `UPDATE` đọc hiện tại mà không so xung đột với snapshot cũ, trong khi MongoDB WiredTiger hủy ngay giao dịch đến sau bằng `WriteConflict`. Dùng lệnh cập nhật có điều kiện `p1` gộp kiểm tra và trừ kho làm một thao tác nguyên tử xử lý triệt để lỗi này trên cả ba hệ.
 
-### Slide 14 và Slide 15: Thực nghiệm 3 (Mục 2.4) giảm nghẽn và các đánh đổi (1,5 phút)
+### Slide 11: Thực nghiệm 2b (Mục 2.3.2–2.3.3), chịu lỗi `SIGKILL`, đối chứng âm và khoảng hở nguyên tử (1,25 phút)
 
-> **Chia 27 slot tồn kho + cấp mã đơn theo lô 50 (`64 client`, một món):**
-> - MySQL: `426 → 2.741 TPS` (**6,4×** TPS và đơn đặt).
-> - MongoDB (a): `673 → 3.955 TPS` (**5,9×** TPS, **7,2×** đơn đặt; `p99` giảm `338 → 114 ms`, tỉ lệ hủy giảm `15,8% → 0,2%`).
-> - TiDB: `255 → 2.157 TPS` (**8,5×** TPS và đơn đặt; `p99` giảm `605 → 161 ms`).
-> - Toàn bộ lượt đo đều `VALID`.
+> **Giao thức chống trùng khi commit mơ hồ (`retry.py`):**
+> `Gửi đơn kèm request_id` → `Giao dịch nguyên tử` → `Mất phản hồi (ambiguous)` → **Bắt buộc `lookup(request_id)` trên DB** → `Đã có: trả ACK / Chưa có: mới gửi lại` (+ chốt chặn `UNIQUE(request_id)`).
 >
-> **Tách riêng từng yếu tố và điểm chi phí vượt lợi ích:**
-> - Cấp mã đơn theo lô 50: khi chưa chia slot (`N=1`) không giúp MySQL/TiDB; khi đã chia 9 slot tăng thêm **1,2–2,5×** (nút thắt dịch chuyển sang `d_next_o_id`).
-> - Điều tiết thích ứng (`p3`): hạ `p99` MongoDB từ `327 → 67 ms` (`3.700/s`, `315 → 96 ms` ở `3.100/s`), nhưng trên MySQL ngưỡng `500 ms` thấp hơn `p99` tự nhiên (`555 ms`) làm TPS sụt **22–48%**; nới lên `1.000–2.000 ms` mới về ngang `p2`.
-> - Cơ chế riêng từng hệ: MySQL `Stored Procedure` tăng thực **+69%** cả đơn đặt, còn `NOWAIT` tăng 72% TPS nhưng giảm **10%** đơn đặt; MongoDB nhúng (bỏ giao dịch đa tài liệu) đạt **≥ 8.354 TPS (`9,9×` / `15,2×` đơn)** nhưng lệch kho khi sập giữa chừng; TiDB lạc quan sụp từ `250 → 22 TPS`.
-
-Lời dẫn: Giải pháp hiệu quả nhất mà vẫn giữ đủ 3 luật là chia dòng tồn kho nóng thành 27 slot độc lập kèm cấp mã đơn theo lô 50: số đơn đặt thành công tăng từ 6,4 đến 8,5 lần trên cả 3 hệ. Khi tách riêng từng biến, nhóm thấy rõ quy luật dịch chuyển nút cổ chai: cấp mã theo lô chỉ phát huy thêm 1,2 đến 2,5 lần sau khi đã chia slot. Với điều tiết thích ứng, ngưỡng cứng 500 ms hoạt động tốt trên MongoDB nhưng phản tác dụng trên MySQL vì thấp hơn độ trễ tự nhiên 555 ms của hệ thống. Ở các cơ chế riêng, `Stored Procedure` giúp MySQL tăng thực 69% nhờ rút ngắn thời gian giữ khóa, `NOWAIT` lại rơi vào bẫy TPS ảo, còn Thiết kế (b) trên MongoDB đạt gần 10 lần tốc độ nhờ bỏ giao dịch đa tài liệu nhưng chịu rủi ro lệch kho nếu ứng dụng chết giữa chừng.
-
-### Slide 16: Thực nghiệm 4 (Mục 2.5) mở rộng ngang TiDB và chi phí sao chép `rf=3` (1 phút)
-
-*(Bỏ qua hoặc mở nhanh 10 giây Slide 17 để giữ quỹ thời gian cho Demo đổi lược đồ)*
-
-> **Ma trận 2×2 trên TiDB (`θ=0,9`, 64 client, lặp qua 2 lần dựng cụm):**
-> - Chỉ thêm máy (`1 → 3 TiKV`, giữ 1 dòng tồn): chỉ tăng **1,22–1,29×** (tải kẹt trên 1 Region Leader, CPU lệch `66% / 123% / 63%`).
-> - Chỉ chia 27 slot (giữ `1 TiKV`): tăng **1,37–1,44×** (1 nút chạm trần `200% CPU`).
-> - Kết hợp chia 27 slot + rải Region trên 3 TiKV: đạt **3,44–3,80×** (`616 → 2.121` và `631 → 2.397 TPS`; riêng hệ số mở rộng `1 → 3` nhảy lên `2,51–2,64×`).
-> - Khóa `AUTO_RANDOM` trên `orders` đẩy hệ số mở rộng từ `2,20×` (`AUTO_INCREMENT`) lên **2,82×**.
+> **Kết quả giết tiến trình thật `SIGKILL` trên TiDB AWS `rf=3` (kèm cửa sổ trễ sau `COMMIT` để ép đánh trúng):**
+> | Chế độ kiểm thử | Số lần `SIGKILL` | Trúng cửa sổ "đã commit, chưa ACK" | Đơn trong DB / Đã nhận ACK | Kết quả |
+> | :--- | :---: | :---: | :---: | :--- |
+> | Bảo vệ đầy đủ (tồn 30, có hết hàng) | 92 | **76** | `119 / 119` | **`VALID`** *(Rule of Three ≤ 3,9%)* |
+> | Bảo vệ đầy đủ (tồn 2.000, nhiều đơn) | 128 | **95** | `3.000 / 3.000` | **`VALID`** *(Rule of Three ≤ 3,2%)* |
+> | **Đối chứng âm (`--idempotency-off`)** | 129 | 107 | **`3.051 / 3.000`** | **`INVALID` (51 đơn trùng, 56 payment trùng)** |
 >
-> **Chi phí sao chép `rf=3` (đo đảo thứ tự `rf=3 → rf=1 → rf=3`):**
-> - Tải ghi lan rộng giảm **25–47% TPS** trên cấu hình `2 vCPU/TiKV`.
-> - Nguyên nhân đo được: CPU 3 TiKV chạm trần `197–200%` do nhân ba công việc Raft (`commit_log` tăng `39–61%`), trong khi đĩa EBS mới dùng `39–48%`.
-
-Lời dẫn: Sang câu hỏi mở rộng ngang trên TiDB, kết quả ma trận 2×2 lặp lại trên 2 lần dựng cụm độc lập cho thấy: thêm 2 nút TiKV mà giữ nguyên 1 dòng tồn kho chỉ tăng được 1,22 đến 1,29 lần vì mọi ghi đều dồn vào 1 Region Leader duy nhất. Chỉ khi chia 27 slot và rải Region sang 3 nút, hệ số tăng tổng mới đạt 3,44 đến 3,80 lần. Khi bật chịu lỗi 3 bản sao `rf=3`, thí nghiệm đảo thứ tự xác nhận thông lượng ghi giảm 25 đến 47% do nút thắt CPU Raft trên mỗi TiKV 2 vCPU (trong khi đĩa EBS mới dùng 39–48%).
-
-### Slide 18: Thực nghiệm 5 (Mục 2.6) đổi lược đồ khi đang bán hàng (45 giây)
-
-> **Bối cảnh:** Thêm 2 cột `ol_discount`, `ol_mig_state` và chuyển dữ liệu bảng `order_line` (**2.998.678 dòng**), đo sơ bộ `159/159 VALID` trên 1 VM AWS Docker (`8 vCPU / 16 GiB / 3 GiB cache`).
+> *(MySQL và MongoDB trên Docker sơ bộ cho kết quả tương đồng: có bảo vệ `VALID`, tắt bảo vệ sinh 12 và 2 đơn trùng. Cả 3 hệ vượt 6/6 kịch bản tiêm lỗi xác định `FaultyAdapter`.)*
 >
-> **Pha 1 (E1): DDL cấu trúc gặp 1 giao dịch đọc mở `60 s`:**
-> - MySQL `ALGORITHM=INSTANT`: bình thường `0,05 s`, nhưng gặp 1 đọc dài `60 s` bị **treo cứng `57 s`** (`47–52` phiên Flash-sale kẹt Metadata Lock). Đặt `lock_wait_timeout = 3` kèm retry giảm còn **`2 s`** (`28,5×`), tăng TPS cả pha `2,54×`.
-> - TiDB Online DDL: **`0 s` đóng băng**, giữ nguyên `1.042 TPS`.
-> - MongoDB `createIndex`: `0 s` đóng băng nhưng TPS giảm `66,8%` do ghim snapshot trong cache 3 GiB.
+> **Khoảng hở nguyên tử của MongoDB Thiết kế (b) (nhúng + bỏ giao dịch đa tài liệu):**
+> - Trừ kho bằng `updateOne` rồi mới chèn `orders`: nếu `SIGKILL` đánh trúng giữa 2 bước, khối hoàn kho không bao giờ chạy, khiến kho mất hàng vĩnh viễn mà không có đơn (vi phạm INV2), cùng bản chất khoảng hở của kiến trúc Redis/Tair + hàng đợi bất đồng bộ nếu thiếu đối soát.
+
+Lời dẫn: Để chứng minh hệ thống không sinh đơn trùng khi ứng dụng sập đúng lúc DB vừa `COMMIT` nhưng chưa kịp trả `ACK`, nhóm thiết kế kiểm thử 3 tầng, trong đó dùng `CommitWindowAdapter` chèn trễ ngay sau `COMMIT` (không đổi ngữ nghĩa giao dịch) để `SIGKILL` đánh trúng trực tiếp cửa sổ nguy hiểm tới 76 và 95 lần trên TiDB AWS `rf=3`. Kết quả thu được 0 đơn trùng. Ở phép đối chứng âm, khi tắt cờ chống trùng, bộ kiểm thử lập tức bắt được 51 đơn trùng và 56 thanh toán trùng, khẳng định quy trình kiểm định thực sự phát hiện được lỗi chứ không báo đạt giả. Cùng bài test này cũng phơi bày rõ đánh đổi của MongoDB Thiết kế (b): bỏ giao dịch đa tài liệu làm khối hoàn kho không kịp chạy khi dính `SIGKILL`, gây lệch kho vĩnh viễn.
+
+### Slide 12: Thực nghiệm 3a (Mục 2.4.1–2.4.2), chứng minh Chia slot và tách biến Cấp mã theo lô (1,5 phút)
+
+> **Biểu đồ TPS ở 64 client, chế độ "một món" (chia `N = 1 → 27` slot + lô mã `50`):**
+> - MySQL: `426 → 2.741 TPS` (**6,4×** TPS và đơn đặt: `12.756 → 82.228` đơn).
+> - MongoDB (a): `673 → 3.955 TPS` (**5,9×** TPS, **7,2×** đơn đặt: `16.385 → 118.443` đơn; `p99` giảm `338 → 114 ms`, abort giảm `15,8% → 0,2%`).
+> - TiDB: `255 → 2.157 TPS` (**8,5×** TPS và đơn đặt: `7.646 → 64.694` đơn; `p99` giảm `605 → 161 ms`).
+> - Toàn bộ lượt đo đều **`100% VALID`** cả 3 luật (vẫn nằm trong cùng giao dịch ACID).
 >
-> **Pha 2 (E2 và E3): Chuyển 3 triệu dòng cũ (`q = 25%`):**
-> - Batch lô `1.000` (nghỉ `20 ms`) giữ TPS cao nhất trên cả 3 hệ (MySQL `-16,3%`, TiDB `-8,7%`, MongoDB `-0,6%`), cắt **25,5×** gai `p99` của Eager ở tải cao trên MySQL (`22,2 s → 869 ms`).
-> - Eager xong nhanh nhất nhưng kéo MySQL tụt `-53,0%` (`-62,8%` tải cao) và TiDB tụt `-42,0%`.
-> - Lazy tầng ứng dụng biến đọc thành `UPDATE + fsync`, làm chính lệnh đọc đơn cũ trên MySQL chậm **35–51×** (`16,5 → 575–739,5 ms`).
+> **Chứng minh nguyên lý Dịch chuyển nút cổ chai qua tách biến Cấp mã đơn theo lô (`B = 50`):**
+> | Hệ DBMS | Khi chưa chia slot (`N=1`, một món) | Khi đã chia `N=9` (một món) | Khi đã chia `N=9` (`θ=0,9`) |
+> | :--- | :---: | :---: | :---: |
+> | MySQL 8.4 | `425 → 397` *(không giúp)* | `1.504 → 1.847` (**1,23×**) | `1.423 → 1.786` (**1,26×**) |
+> | MongoDB (a) | `668 → 808` *(+21%)* | `1.893 → 2.854` (**1,51×**) | `1.874 → 3.060` (**1,63×**) |
+> | TiDB 8.5 | `246 → 229` *(không giúp)* | `958 → 1.286` (**1,34×**) | `912 → 2.276` (**2,50×**) |
+>
+> **Kiểm soát đánh đổi ở pha cạn kho và hết hàng:**
+> - Chọn `N` thích ứng theo tỉ số `S / q_max` (tránh chia 27 slot khi tồn nhỏ); với pha đuôi/hết hàng, dò slot dự phòng theo thứ tự tăng dần (`0..N-1`) hoặc dùng `READ COMMITTED` / `SKIP LOCKED` kiểu Shopify kèm cờ `sold_out` để triệt tiêu deadlock vòng tròn.
 
-Lời dẫn: Trong vận hành thực tế, nhiều khi cần thêm trường mới lên bảng triệu dòng ngay lúc đang mở bán. Thí nghiệm E1 phát hiện một bẫy nguy hiểm trên MySQL: ngay cả `ALGORITHM=INSTANT` bình thường chỉ mất 0,05 giây vẫn làm treo cứng cả bảng 57 giây nếu đụng đúng 1 truy vấn báo cáo mở 60 giây, do hàng đợi Metadata Lock. Đặt `lock_wait_timeout = 3` giây kèm retry cắt thời gian đóng băng xuống còn 2 giây. Trái lại, TiDB Online DDL không chặn các giao dịch mới (0 giây đóng băng). Ở pha chuyển gần 3 triệu dòng cũ, Batch lô 1.000 dòng nghỉ 20 ms giữ TPS cao nhất trên cả 3 hệ ở `q >= 25%`, còn Lazy ở tầng ứng dụng làm chính thao tác đọc chậm tới 35–51 lần trên MySQL. Ngay sau đây nhóm sẽ demo trực tiếp cơ chế này.
+Lời dẫn: Để giảm nghẽn mà giữ nguyên ACID, nhóm chia dòng tồn kho nóng thành `N` dòng con trong `stock_slot` kết hợp cấp mã đơn theo lô 50. Tại `N = 27`, số đơn đặt thành công tăng từ 6,4 đến 8,5 lần trên cả ba hệ, `p99` MongoDB giảm 3 lần và tỉ lệ hủy rơi từ 15,8% xuống 0,2%, trong khi toàn bộ lượt chạy vẫn 100% hợp lệ. Khi nhóm tách riêng biến cấp mã đơn theo lô, quy luật dịch chuyển nút cổ chai lộ rất rõ: ở `N = 1`, cấp mã theo lô không giúp MySQL hay TiDB vì nút thắt vẫn nằm chết ở 1 dòng `stock`. Ngay khi chia 9 slot giải tỏa `stock`, bộ đếm `district.d_next_o_id` trở thành nút thắt kế tiếp và cấp mã theo lô kéo TPS tăng thêm từ 1,23 đến 2,50 lần (mạnh nhất trên TiDB ở `θ=0,9`). Nhóm cũng chỉ rõ đánh đổi ở pha gần hết hàng là phân mảnh cục bộ và deadlock khi dò vòng tròn ở mức `REPEATABLE READ`, đồng thời đề xuất chọn `N` thích ứng theo quy mô tồn kho và dò theo thứ tự tăng dần hoặc `SKIP LOCKED` như Shopify cho sản xuất.
 
-### Slide 18b (thêm mới): Demo trực tiếp đổi lược đồ khi đang bán hàng (2,5–3 phút)
+### Slide 13: Thực nghiệm 3b (Mục 2.4.3–2.4.4), khi nào chi phí vượt lợi ích (1,5 phút)
 
-> **Kịch bản demo trực tiếp (dữ liệu `demo_ose` trên Docker):**
-> 1. MySQL 8.4 (Bẫy Metadata Lock): 1 phiên đọc giữ mở làm `ALTER ... INSTANT` và phiên mua hàng mới treo cứng (`performance_schema.metadata_locks`).
-> 2. MySQL 8.4 (Gỡ bẫy và chuyển dữ liệu): Đặt `lock_wait_timeout = 3` (tự nhả sau 3 s), chạy Lazy (chứng minh lũy đẳng), chạy Batch nền và đối soát `invalid_rows = 0`.
-> 3. TiDB v8.5.7 (Đối chiếu Online DDL): Phiên đọc vẫn giữ mở nhưng `SELECT` và `INSERT` đơn mới không bị chặn (`0 s` đóng băng), `DDL_JOBS` đạt `synced`.
+> **1. Điều tiết tải thích ứng (`p3`, tải vòng mở `256 client`, `θ=0,9`, `N=9`) và phân tích độ nhạy ngưỡng:**
+> - MongoDB (`p99` nền `< 500 ms`): `p3` cắt mạnh `p99` từ `315 → 96 ms` (ở `3.100/s`) và `327 → 67 ms` (ở `3.700/s`, `0%` từ chối).
+> - MySQL (chứng minh hiệu ứng ngưỡng bằng `mysql-p3sens`): ngưỡng đặc tả `500 ms` thấp hơn `p99` tự nhiên của MySQL (`555 ms` ở `1.800/s`, `1.736 ms` ở `2.200/s`) khiến AIMD liên tục cắt đôi giới hạn `L` xuống `1–2`, làm **TPS tụt `22–48%`**, từ chối `21–51%` và đẩy `p99` lên `4,7–5,2 s`. Nới ngưỡng lên **`1.000–2.000 ms`** khôi phục hoàn toàn về **`1.800` và `2.034 TPS`** (ngang `p2`).
+>
+> **2. Cơ chế đặc thù từng DBMS (`128 client`, "một món"): phân biệt tối ưu thật và đánh đổi:**
+> | Hệ và cơ chế | TPS | Đơn `New-Order` (60s) | `p99` (ms) | Bản chất kỹ thuật |
+> | :--- | :---: | :---: | :---: | :--- |
+> | MySQL `Stored Procedure` (vs `legacy 375`) | **633 (+69%)** | **18.962 (+69%)** | 563 *(vs 907)* | Tối ưu thật: bỏ RTT mạng khi giữ khóa, rút ngắn thời gian giữ khóa |
+> | MySQL `FOR UPDATE NOWAIT` | **644 (+72%)** | **10.052 (−10%)** | 340 | Bẫy TPS ảo: `65%` New-Order hủy tức thì (`Error 3572`), TPS tăng do `Payment` |
+> | MongoDB Thiết kế (b) *(nhúng + bỏ đa txn)* | **≥ 8.354 (9,9×)** | **250.616 (15,2×)** | **30** *(vs 341)* | Tốc độ cao nhất nhờ bỏ đa txn (cận dưới, loadgen 78% CPU), đánh đổi lệch kho khi sập |
+> | TiDB `optimistic` (vs `pessimistic 250`) | **22 (−91%)** | **63 (−99,2%)** | 3.790 | Sụp đổ: gần 100% đơn xung đột ở pha Prewrite |
 
-*(Chi tiết thao tác, câu lệnh và lời thoại nằm ở Mục 4 bên dưới.)*
+Lời dẫn: Không phải kỹ thuật tối ưu nào cũng luôn có lợi. Với điều tiết thích ứng ở tải vòng mở, khi giữ nguyên ngưỡng đặc tả `500 ms`, MySQL tụt tới 22–48% TPS và `p99` vọt lên gần 5 giây. Nhóm đo thêm thí nghiệm độ nhạy ngưỡng để tìm nguyên nhân: vì `p99` tự nhiên của MySQL đã là `555 ms`, ngưỡng `500 ms` khiến AIMD liên tục cắt đôi giới hạn đồng thời xuống còn 1–2 luồng. Khi nới ngưỡng lên `1.000–2.000 ms`, hiệu năng khôi phục hoàn toàn ngang bằng `p2`, còn trên MongoDB vốn có độ trễ nền thấp hơn 500 ms thì cùng thuật toán đó hạ `p99` từ `327` xuống `67 ms`. Ở các cơ chế riêng của từng hệ, bảng so sánh làm nổi bật ba quy luật: trên MySQL, `Stored Procedure` tăng thực 69% số đơn đặt nhờ rút ngắn thời gian giữ khóa, trong khi `NOWAIT` tăng 72% TPS tổng nhưng lại giảm 10% đơn đặt hàng; trên MongoDB, Thiết kế (b) đạt gần 10 lần TPS và hơn 15 lần đơn đặt chủ yếu nhờ bỏ giao dịch đa tài liệu nhưng phải trả giá bằng khoảng hở nguyên tử; còn trên TiDB, chế độ lạc quan gần như tê liệt dưới tranh chấp cao, chỉ chốt được 63 đơn trong 60 giây.
 
-### Slide 19–21: Khuyến nghị, giới hạn và tổng kết (1,5 phút)
+### Slide 14: Thực nghiệm 4a (Mục 2.5.1), mở rộng ngang TiDB qua ma trận tương tác 2×2 (1,25 phút)
 
-> **Ma trận khuyến nghị triển khai (Bảng 2.7.2 và Mục 2.7.4):**
-> | Kịch bản | Khuyến nghị | Đánh đổi cần chấp nhận |
+> **Lặp kiểm chứng qua 2 lần dựng cụm độc lập (`W=12`, `θ=0,9`, 64 client, lô mã `50`, rải Region chủ động qua PD API):**
+> | Thiết kế tồn kho | 1 TiKV (Lần 1 / Lần 2) | 3 TiKV (Lần 1 / Lần 2) | Hệ số mở rộng `1 → 3 TiKV` | CPU từng TiKV *(trần `200%`/nút)* |
+> | :--- | :---: | :---: | :---: | :--- |
+> | Trừ có điều kiện (`p1`, 1 dòng) | `616 / 631` TPS | `751 / 812` TPS | **1,22× / 1,29×** | `66% / 123% / 63%` *(lệch 1 store, không chạm trần)* |
+> | Chia slot (`p2`, `N=27` slot) | `845 / 908` TPS | **`2.121 / 2.397` TPS** | **2,51× / 2,64×** | 1 TiKV: **`200%`** → 3 TiKV: **`138% / 199% / 190%`** *(46/45/45 Region)* |
+> | Hệ số riêng của chia slot | `1,37× / 1,44×` | `2,82× / 2,95×` | **Tương tác tổng: 3,44× / 3,80×** | TiDB Server chỉ dùng `844% / 1.600%` (không nghẽn SQL) |
+>
+> **Khóa chính bảng `orders` (Nhóm D, `θ=0`, 64 client):**
+> - Khóa tự tăng `AUTO_INCREMENT`: `766 → 1.682 TPS` (**2,20×**).
+> - Khóa phân tán **`AUTO_RANDOM`**: `788 → 2.222 TPS` (**2,82×**) nhờ xóa điểm nóng chèn cuối dải khóa (đổi lại tốn chi phí chỉ mục phụ `UNIQUE(o_w_id, o_d_id, o_id)` so với khóa ghép TPC-C).
+
+Lời dẫn: Với TiDB, câu hỏi thực tế nhất là thêm nút TiKV có tự cứu được Hot SKU không. Ma trận 2×2 lặp trên hai lần dựng cụm độc lập cho câu trả lời rõ ràng. Nếu giữ nguyên 1 dòng tồn kho, thêm từ 1 lên 3 TiKV chỉ tăng 1,22 đến 1,29 lần; biểu đồ CPU chứng minh nguyên nhân: không nút TiKV nào chạm trần 200%, toàn bộ tải bị khóa cứng trên đúng 1 Region Leader ở `tikv2`. Ngược lại, chỉ chia 27 slot trên 1 TiKV cũng chỉ tăng 1,37 đến 1,44 lần vì 136 Region vẫn dồn vào 1 nút duy nhất chạm trần 200% CPU. Chỉ khi kết hợp cả hai (chia 27 slot và rải đều 46/45/45 Region sang 3 TiKV), hệ số mở rộng ngang nhảy lên 2,51–2,64 lần và hiệu ứng tương tác tổng đạt 3,44–3,80 lần. Tương tự trên bảng `orders`, `AUTO_RANDOM` bộc lộ lợi thế khi mở rộng lên 3 TiKV, đẩy hệ số mở rộng từ 2,20 lên 2,82 lần.
+
+### Slide 15: Thực nghiệm 4b (Mục 2.5.2–2.5.3), chi phí chịu lỗi `rf=3` và kiểm soát thứ tự ABA (1 phút)
+
+> **1. Đo chi phí sao chép `rf=3` vs `rf=1` bằng chu trình đảo thứ tự ABA (`rf=3 → rf=1 → rf=3`, 45 lượt `VALID`):**
+> - Vì sao phải đo đảo thứ tự R2? Đo một chiều `rf=1 → rf=3` dễ lẫn với trôi hiệu năng theo thời gian của cụm.
+> - Xác nhận nhất quán (8/8 phép so sánh): ở tải đều (A) và chia slot (`N = 3, 9, 27`), `rf=3` giảm **`25–47%` TPS** (ví dụ `N=9`: `1.280 → 2.391 → 1.365 TPS`, giảm `46%` và `43%`).
+> - Kỷ luật khoa học: ở cấu hình hot SKU `p1` (B), kết quả đảo chiều (`667 → 535 → 519 TPS`) do PD dịch chuyển Region nóng khi đổi replica (`tikv2` CPU nhảy `85% → 23% → 176%`), nên nhóm chủ động rút con số `−33%` từ lượt đo 1 chiều trước đó.
+>
+> **2. Bằng chứng nút thắt của `rf=3` nằm ở CPU Raft (không phải ổ đĩa):**
+> - Prometheus `raft commit_log`: tăng **`+39% đến +61%`** (`3,50 ms → 4,87–5,62 ms`).
+> - CPU cả 3 nút TiKV (`2 vCPU/nút`): **chạm trần `197% / 200% / 199%`**.
+> - Đĩa EBS `iostat`: `%util` chỉ **`39–48%`**, `w_await` chỉ `1,1–1,5 ms`.
+>
+> **3. Đơn nhiều kho 2PC (`1` vs `2` vs `3–4` kho, Nhóm E.a):**
+> - Khoảng `min–max` chồng nhau (`1.455–1.746 TPS`) nên chưa thấy chi phí liên kho vượt nhiễu trong 3 lần lặp, vì ngay cả đơn 1 kho `New-Order` đã ghi 5 bảng (vốn đã là 2PC đa Region) và RTT nội bộ 1 AZ chỉ `0,14–0,15 ms`.
+
+Lời dẫn: Để định lượng đúng chi phí của khả năng chịu lỗi `rf=3`, nhóm chạy chu trình đảo thứ tự `rf=3 → rf=1 → rf=3` trong cùng một phiên. Thiết kế này mang lại hai kết quả rõ ràng: nó xác nhận ở cả 8/8 phép so sánh trên tải ghi lan rộng rằng `rf=3` tốn `25–47%` thông lượng, đồng thời giúp nhóm kịp thời phát hiện và rút lại con số `−33%` ở cấu hình hot SKU `p1` vì bị nhiễu do đổi vị trí Region nóng. Số liệu Prometheus và `iostat` chỉ rõ nguyên nhân: mỗi lệnh ghi ở `rf=3` nhân ba công việc xử lý Raft/apply khiến CPU cả 3 nút TiKV chạm trần 200%, trong khi ổ đĩa mới dùng chưa tới một nửa. Với đơn nhiều kho, nhóm chưa ghi nhận chi phí vượt nhiễu do ngay cả đơn 1 kho đã phải qua 2PC trên 5 bảng trong cùng một AZ độ trễ mạng 0,15 ms.
+
+### Slide 16: Mở rộng (Mục 2.6, phần phụ), đổi lược đồ khi đang bán hàng và demo nhẹ (1–1,5 phút)
+
+> **Bài toán:** Thêm `ol_discount`, `ol_mig_state` và chuyển dữ liệu bảng `order_line` (**2.998.678 dòng**) ngay lúc đang bán hàng (`159/159 VALID`, sơ bộ Docker `8 vCPU / 16 GiB / 3 GiB cache`).
+>
+> **Hai kết quả chính (E1 và E2/E3):**
+> - Bẫy Metadata Lock (E1): MySQL `ALGORITHM=INSTANT` bình thường chỉ `0,05 s`, nhưng gặp 1 giao dịch đọc mở `60 s` bị **treo cứng `57 s`** (`47–52` phiên kẹt MDL); đặt `lock_wait_timeout = 3` + retry giảm còn **`2 s`** (`28,5×`). TiDB Online DDL: **`0 s` đóng băng** (`1.042 TPS`). MongoDB: `0 s` nhưng giảm `66,8%` TPS do ghim snapshot.
+> - Chuyển dữ liệu (`q = 25%`): **Batch `1.000` (nghỉ `20 ms`)** giữ TPS cao nhất cả 3 hệ (MySQL `-16,3%`, TiDB `-8,7%`, MongoDB `-0,6%`), cắt **`25,5×`** đỉnh `p99` Eager trên MySQL (`22,2 s → 869 ms`). Lazy tầng ứng dụng làm đọc đơn cũ chậm **`35–51×`** trên MySQL (`16,5 → 575–739,5 ms`).
+>
+> **Quy trình 4 bước khuyến nghị:** `lock_wait_timeout = 3` (MySQL) → `INSTANT` / Online DDL → Batch `1.000` nghỉ `20 ms` → Đối soát & thu gọn.
+>
+> **Demo nhẹ (30–40 giây):** Minh họa nhanh trên MySQL 8.4 cảnh 1 giao dịch đọc giữ mở chặn `ALTER ... INSTANT` và phiên mua mới (`performance_schema.metadata_locks`), sau đó `lock_wait_timeout = 3` tự thoát sau 3 s trả luồng ngay.
+
+Lời dẫn: Phần mở rộng Mục 2.6 giải quyết tình huống cần thêm cột chiết khấu lên bảng `order_line` gần 3 triệu dòng ngay lúc đang bán hàng. Kết quả nổi bật nhất là bẫy Metadata Lock trên MySQL: dù dùng `ALGORITHM=INSTANT`, chỉ một giao dịch đọc giữ mở 60 giây đủ làm treo cứng toàn bảng 57 giây; chỉ cần đặt `lock_wait_timeout = 3` kèm retry, thời gian đóng băng giảm xuống 2 giây. Ở pha chuyển dữ liệu cũ, Batch lô 1.000 nghỉ 20 ms giữ TPS cao nhất trên cả ba hệ, tránh cú sụt 53–63% của Eager và tránh biến lệnh đọc thành `fsync` chậm 35–51 lần như Lazy ở tầng ứng dụng. *(Chuyển nhanh sang MySQL Workbench chạy demo nhẹ 30 giây nếu đủ thời gian, hoặc chỉ vào bảng chụp `metadata_locks` ngay trên slide.)*
+
+### Slide 17: Ma trận khuyến nghị, liên hệ thực tiễn và giới hạn (1 phút)
+
+> **Ma trận quyết định triển khai (Bảng 2.7.2 và Mục 2.7.4):**
+> | Kịch bản vận hành | Khuyến nghị kiến trúc | Đánh đổi cần chấp nhận |
 > | :--- | :--- | :--- |
 > | Hot SKU cần đúng tuyệt đối | Trừ có điều kiện + chia slot (`N` thích ứng) + cấp mã theo lô + `UNIQUE(request_id)` | Phân mảnh cục bộ gần hết hàng; khoảng trống mã đơn |
-> | Ưu tiên tốc độ cao nhất trên MongoDB | Chỉ dùng thiết kế nhúng (bỏ đa txn) khi có tầng đối soát và phục hồi đã kiểm chứng | Mất nguyên tử giữa kho và đơn nếu ứng dụng chết giữa chừng |
-> | Mở rộng ngang TiDB | Tối ưu mô hình dữ liệu trước (chia slot, lô mã, `AUTO_RANDOM`), rồi mới thêm TiKV | Bật `rf=3` tốn `25–47%` TPS ghi trên nút `2 vCPU/TiKV` |
-> | Đổi lược đồ bảng lớn dưới tải | Quy trình 4 bước: `lock_wait_timeout=3` (MySQL) → `INSTANT`/Online DDL → Batch `1.000` → Đối soát | Hoàn tất chậm hơn Eager `1,3–1,6×`, cần mã ứng dụng tương thích 2 phiên bản |
+> | Ưu tiên tốc độ cao nhất trên MongoDB | Thiết kế (b) (nhúng + bỏ đa txn) chỉ khi có tầng đối soát và phục hồi đã kiểm chứng | Mất nguyên tử giữa kho và đơn nếu ứng dụng chết giữa chừng |
+> | Mở rộng ngang TiDB | Tối ưu mô hình dữ liệu trước (chia slot, lô mã, `AUTO_RANDOM`), rồi mới thêm TiKV | Bật `rf=3` tốn `25–47%` TPS ghi trên cấu hình `2 vCPU/TiKV` |
+> | Đổi lược đồ bảng lớn dưới tải | `lock_wait_timeout=3` (MySQL) → `INSTANT`/Online DDL → Batch `1.000` → Đối soát | Hoàn tất chậm hơn Eager `1,3–1,6×`, cần mã tương thích 2 phiên bản |
 >
 > **Bốn giới hạn công bố thẳng thắn:**
-> 1. Chưa kiểm chứng máy chủ DBMS chết (failover) hoặc chia cắt mạng (mới kiểm chứng chết tiến trình ứng dụng).
-> 2. Mục 2.6 và giết tiến trình trên MySQL/MongoDB chạy sơ bộ trên 1 VM Docker; lượt chính TiDB dùng `rf=1` để cô lập biến.
-> 3. Chưa mô hình hóa giữ hàng có thời hạn (TTL), thanh toán bên thứ ba và các lớp đệm CDN/Redis ngoài DB.
-> 4. Kết quả tuyệt đối giữa 3 hệ phụ thuộc cách chia `24 vCPU` (TiDB Server giữ `16 vCPU`, 3 TiKV còn `6 vCPU`).
+> 1. Mô hình lỗi mới bao phủ chết tiến trình ứng dụng, chưa mô phỏng sập nút DBMS (failover) hoặc chia cắt mạng.
+> 2. Mục 2.6 và giết tiến trình MySQL/MongoDB là số đo sơ bộ trên 1 VM Docker; lượt chính TiDB chạy `rf=1` để cô lập biến.
+> 3. Chưa mô hình hóa giữ hàng theo thời hạn (TTL), thanh toán bên thứ ba và các lớp đệm CDN/Redis ngoài CSDL.
+> 4. Tương quan tuyệt đối giữa 3 hệ phụ thuộc cách chia ngân sách `24 vCPU` (`16` TiDB Server, `2` PD, `6` cho 3 TiKV).
+
+Lời dẫn: Đối chiếu với Shopify, Shopee và Alibaba Cloud ở Mục 2.7.4, ma trận này tóm tắt lựa chọn phù hợp cho từng bối cảnh cùng đúng phần đánh đổi kỹ thuật. Nhóm cũng nêu thẳng 4 giới hạn phạm vi để không ngoại suy quá dữ liệu đã đo.
+
+### Slide 18: Ba ý đọng lại và Hỏi đáp (30 giây)
+
+> **Ba kết luận chính của Nhóm 16:**
+> 1. Tối ưu điểm nóng dữ liệu trước khi nâng phần cứng: chia slot + cấp mã theo lô tăng `5,9–8,5×` (trên TiDB kết hợp 3 TiKV đạt `3,44–3,80×`), trong khi thêm máy đơn lẻ chỉ tăng `1,22–1,29×`.
+> 2. Đo bằng kết quả nghiệp vụ và kiểm định 2 chiều: tách số đơn đặt thành công khỏi TPS tổng để tránh bẫy TPS ảo; bắt buộc kiểm đối soát từ `order_line` (INV2) và có đối chứng âm khi kiểm thử chịu lỗi.
+> 3. Mọi tối ưu đều có biên đánh đổi định lượng được: từ ngưỡng điều tiết `500` vs `1.000–2.000 ms`, khoảng hở nguyên tử của Thiết kế (b), thuế CPU `25–47%` của `rf=3`, đến bẫy MDL `57 s → 2 s` khi đổi lược đồ.
 >
-> **Ba ý đọng lại:**
-> 1. Tối ưu điểm nóng dữ liệu trước khi nâng phần cứng.
-> 2. Đánh giá Flash-sale bằng số đơn thành công, độ trễ đuôi và 3 luật tồn kho thay vì nhìn TPS tổng.
-> 3. Đổi lược đồ dưới tải cần bảo vệ Metadata Lock và chuyển dữ liệu theo lô nhỏ có kiểm soát.
+> **Cảm ơn cô và các bạn đã lắng nghe · Mời hội đồng đặt câu hỏi**
 
-Lời dẫn: Tổng hợp từ thực nghiệm và đối chiếu thực tế với Shopify, Shopee, Alibaba Cloud, nhóm rút ra 4 khuyến nghị kèm đúng phần đánh đổi của từng lựa chọn. Nhóm cũng nêu rõ 4 giới hạn phạm vi để không ngoại suy quá phần đã đo, đặc biệt là chưa mô phỏng sập nút DBMS và Mục 2.6 mới là số đo sơ bộ trên Docker. Ba ý nhóm muốn đọng lại là: phá điểm nóng dữ liệu trước khi thêm máy, đánh giá bằng số đơn thành công kèm 3 luật tồn kho thay vì nhìn TPS tổng, và luôn đặt thời gian chờ khóa ngắn cùng chuyển lô nhỏ khi đổi lược đồ dưới tải. Cảm ơn cô và các bạn đã lắng nghe, nhóm sẵn sàng trả lời câu hỏi phản biện.
+Lời dẫn: Nhóm chốt lại ba điểm chính: phá điểm nóng dữ liệu trước khi thêm máy, đánh giá bằng số đơn thành công kèm kiểm định 3 luật và đối chứng âm thay vì nhìn TPS tổng, và luôn định lượng rõ phần đánh đổi của từng kỹ thuật. Cảm ơn cô và các bạn đã lắng nghe, nhóm sẵn sàng trả lời các câu hỏi phản biện.
 
-## 4. Kịch bản demo trực tiếp hoàn chỉnh: Đổi lược đồ khi đang bán hàng
+## 4. Hướng dẫn demo nhẹ cho Slide 16 (30–40 giây, tùy chọn)
 
-Kịch bản này kéo dài **2,5 đến 3 phút**, trình diễn 3 cảnh chính của Mục 2.6 (đồng bộ câu lệnh với [`docs/demo.md`](demo.md)). Nếu thời gian còn dưới 2 phút, có thể bỏ Cảnh 2B (Lazy/Batch) và chỉ giữ Cảnh 1, 2A và 3 để giữ đúng trọng tâm đối chiếu MySQL với TiDB.
+Chỉ chạy phần này trên **1 hệ duy nhất (MySQL 8.4)** để chứng minh trực quan bẫy Metadata Lock trong dưới 40 giây (nếu sát mốc 14 phút, dùng ngay ảnh chụp `metadata_locks` trên slide và giữ kịch bản này cho phần Q&A).
 
-### 4.1. Danh mục chuẩn bị trước khi lên bục thuyết trình (làm trước 15 phút)
-
-1. **Khởi động sẵn cả MySQL và TiDB (hoặc chỉ bật 1 hệ tại một thời điểm nếu RAM máy dưới 16 GiB):**
-   - Nếu máy thuyết trình có `>= 16 GiB RAM`, có thể bật sẵn đồng thời cả hai cụm Docker để chuyển cửa sổ tức thì không tốn 30 giây khởi động TiDB:
-     ```bash
-     docker compose -f docker/compose.mysql.yml up -d
-     docker compose -f docker/compose.tidb.yml up -d
-     ```
-   - Nếu máy `8–12 GiB RAM`, chỉ bật MySQL trước; dùng video quay sẵn Cảnh 3 (TiDB) làm dự phòng.
-2. **Cấu hình MySQL Workbench để nhìn rõ trên máy chiếu:**
-   - Tăng cỡ chữ SQL Editor lên `15–16 pt` (`Edit -> Preferences -> Fonts & Colors`).
-   - Đặt `DBMS connection read time out = 300` giây (`Edit -> Preferences -> SQL Editor`) để phiên bị treo không tự ngắt trước khi khán giả kịp thấy.
-   - Mở **từng kết nối độc lập từ màn hình Home** (không dùng `Ctrl+T` trong cùng một kết nối vì `Ctrl+T` dùng chung phiên SQL nên sẽ không tạo được chờ khóa).
-3. **Mở sẵn 7 kết nối (đặt tên và thứ tự rõ ràng trên thanh tab của Workbench):**
-   - Nhóm MySQL (`127.0.0.1:13306`, user `root`, mật khẩu trống):
-     - `MySQL-1 (Đọc dài)`
-     - `MySQL-2 (DDL ALTER)`
-     - `MySQL-3 (Khách mua hàng)`
-     - `MySQL-4 (Giám sát MDL + Migration)`
-   - Nhóm TiDB (`127.0.0.1:14000`, user `root`, mật khẩu trống):
-     - `TiDB-1 (Đọc dài)`
-     - `TiDB-2 (Online DDL)`
-     - `TiDB-3 (Khách mua + DDL_JOBS)`
-4. **Dán sẵn khối SQL của từng cảnh vào đúng từng tab trước giờ thuyết trình**, lúc lên bục chỉ bôi đen và bấm `Ctrl+Enter` theo thứ tự.
-5. **Chạy sẵn khối khởi tạo dữ liệu mẫu trên cả MySQL (`MySQL-1`) và TiDB (`TiDB-1`) trước khi lên bục** để lúc demo không mất thời gian tạo bảng:
-
-```sql
--- Chạy sẵn 1 lần ở MySQL-1 và 1 lần ở TiDB-1 trước khi lên thuyết trình
-SET SQL_SAFE_UPDATES = 0;
-CREATE DATABASE IF NOT EXISTS demo_ose;
-USE demo_ose;
-DROP TABLE IF EXISTS order_line, item;
-
-CREATE TABLE item (i_id INT PRIMARY KEY, i_price INT NOT NULL);
-CREATE TABLE order_line (
-  ol_w_id INT NOT NULL, ol_d_id INT NOT NULL,
-  ol_o_id INT NOT NULL, ol_number INT NOT NULL,
-  ol_i_id INT NOT NULL, ol_quantity INT NOT NULL,
-  PRIMARY KEY (ol_w_id, ol_d_id, ol_o_id, ol_number)
-);
-
-INSERT INTO item VALUES (1, 6000), (2, 3000), (3, 1500);
-INSERT INTO order_line VALUES
-  (1, 1, 1001, 1, 1, 2),  -- đơn cũ 1001 (i_price=6000 -> r=10% -> discount = 1200)
-  (1, 1, 1002, 1, 2, 3),  -- đơn cũ 1002 (i_price=3000 -> r=5%  -> discount = 450)
-  (1, 1, 1003, 1, 3, 4);  -- đơn cũ 1003 (i_price=1500 -> r=0%  -> discount = 0)
-```
-
-### 4.2. Cảnh 1: Tái hiện bẫy Metadata Lock trên MySQL 8.4 (45 giây)
-
-Mục tiêu khán giả phải thấy: dù dùng `ALGORITHM=INSTANT`, chỉ 1 giao dịch đọc mở cũng khóa chặt cả bảng `order_line`, làm giao dịch đến sau đứng yên hoàn toàn.
-
-| Bước | Tab thực hiện | Lệnh chạy (`Ctrl+Enter`) | Kết quả hiện trên màn hình | Lời thuyết minh trực tiếp |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | `MySQL-1` | `USE demo_ose; BEGIN; SELECT * FROM order_line LIMIT 1;` *(KHÔNG COMMIT)* | Trả về 1 dòng, giữ giao dịch mở | "Ở kết nối 1, một truy vấn báo cáo mở giao dịch đọc bảng `order_line` và chưa commit." |
-| **2** | `MySQL-2` | `USE demo_ose; ALTER TABLE order_line ADD COLUMN ol_discount BIGINT NULL, ADD COLUMN ol_mig_state VARCHAR(16) NOT NULL DEFAULT 'UNMIGRATED', ALGORITHM=INSTANT;` | Vòng xoay chờ (treo) | "Ở kết nối 2, kỹ sư chạy `ALTER TABLE ... ALGORITHM=INSTANT`. Thay vì xong trong 0,05 giây, lệnh bị treo ngay." |
-| **3** | `MySQL-3` | `USE demo_ose; SELECT * FROM order_line WHERE ol_o_id = 1001;` | Vòng xoay chờ (treo theo) | "Cùng lúc đó ở kết nối 3, một khách hàng bình thường chỉ đọc đơn 1001 cũng bị treo cứng theo." |
-| **4** | `MySQL-4` | Xem câu lệnh truy vấn `metadata_locks` bên dưới | 3 dòng: `SHARED_READ GRANTED`, `EXCLUSIVE PENDING`, `SHARED_READ PENDING` | "Truy vấn `performance_schema.metadata_locks` cho thấy nguyên nhân: kết nối 1 giữ `SHARED_READ GRANTED`, lệnh `ALTER` xếp hàng `EXCLUSIVE PENDING` và chặn luôn mọi kết nối đến sau ở `PENDING`. Đây là cơ chế tạo ra 57 giây đóng băng ở Mục 2.6." |
-
-Câu lệnh cho Bước 4 (`MySQL-4`):
-```sql
-SELECT OBJECT_SCHEMA, OBJECT_NAME, LOCK_TYPE, LOCK_STATUS, OWNER_THREAD_ID
-FROM performance_schema.metadata_locks
-WHERE OBJECT_SCHEMA = 'demo_ose' AND OBJECT_NAME = 'order_line';
-```
-
-### 4.3. Cảnh 2: Gỡ bẫy bằng `lock_wait_timeout = 3`, chuyển dữ liệu Lazy/Batch và đối soát trên MySQL (60 giây)
-
-Mục tiêu khán giả phải thấy: (2A) `ALTER` tự thoát sau 3 giây, trả luồng cho khách hàng ngay; (2B) Lazy chạy lặp 2 lần chứng minh tính lũy đẳng (`1` rồi `0` dòng), Batch quét nốt phần còn lại, đối soát `invalid_rows = 0`.
-
-#### Phần 2A: Gỡ bẫy MDL (25 giây)
-
-1. Bấm nút **Stop (hủy câu lệnh đang chạy)** trên `MySQL-2`. Chỉ cho khán giả thấy tab `MySQL-3` lập tức chạy xong và trả về đơn `1001`.
-2. Trên `MySQL-2`, chạy lại lệnh `ALTER` với giới hạn chờ khóa 3 giây:
-   ```sql
-   USE demo_ose;
-   SET SESSION lock_wait_timeout = 3;
-   ALTER TABLE order_line
-     ADD COLUMN ol_discount BIGINT NULL,
-     ADD COLUMN ol_mig_state VARCHAR(16) NOT NULL DEFAULT 'UNMIGRATED',
-     ALGORITHM=INSTANT;
-   ```
-   - Kết quả phải thấy: sau đúng 3 giây, MySQL báo `Error Code: 1205. Lock wait timeout exceeded` và tự giải phóng hàng đợi.
-   - Lời thuyết minh: "Khi đặt `lock_wait_timeout = 3`, lệnh `ALTER` tự rút sau 3 giây thay vì khóa chết toàn hệ thống."
-3. Sang `MySQL-1`, chạy `COMMIT;` (kết thúc truy vấn báo cáo).
-4. Quay lại `MySQL-2`, chạy lại đúng câu `ALTER TABLE ... ALGORITHM=INSTANT;` trên.
-   - Kết quả phải thấy: hoàn tất ngay trong `< 0,1 s`.
-
-#### Phần 2B: Mô phỏng Expand, Migrate (Lazy + Batch) và đối soát (35 giây)
-
-Chạy từng câu (hoặc chạy khối 4 bước) trên `MySQL-4`:
-
-```sql
-SET SQL_SAFE_UPDATES = 0;
-USE demo_ose;
-
--- (1) Đơn hàng mới (ol_o_id > 3000) ghi sẵn ol_discount và MIGRATED
-INSERT INTO order_line VALUES (1, 1, 3002, 1, 1, 2, 1200, 'MIGRATED');
-
--- (2a) Lazy lần 1 khi khách xem đơn cũ 1001 -> 1 row affected
-UPDATE order_line ol JOIN item i ON i.i_id = ol.ol_i_id
-SET ol.ol_discount = (ol.ol_quantity * i.i_price *
-      CASE WHEN i.i_price >= 5000 THEN 10 WHEN i.i_price >= 2500 THEN 5 ELSE 0 END) DIV 100,
-    ol.ol_mig_state = 'MIGRATED'
-WHERE ol.ol_w_id = 1 AND ol.ol_d_id = 1 AND ol.ol_o_id = 1001
-  AND ol.ol_mig_state = 'UNMIGRATED';
-
--- (2b) Lazy lần 2 cho chính đơn 1001 -> 0 rows affected (chứng minh lũy đẳng)
-UPDATE order_line ol JOIN item i ON i.i_id = ol.ol_i_id
-SET ol.ol_discount = (ol.ol_quantity * i.i_price *
-      CASE WHEN i.i_price >= 5000 THEN 10 WHEN i.i_price >= 2500 THEN 5 ELSE 0 END) DIV 100,
-    ol.ol_mig_state = 'MIGRATED'
-WHERE ol.ol_w_id = 1 AND ol.ol_d_id = 1 AND ol.ol_o_id = 1001
-  AND ol.ol_mig_state = 'UNMIGRATED';
-
--- (3) Batch nền quét theo tiền tố khóa chính cho các đơn cũ còn lại (1002, 1003) -> 2 rows affected
-UPDATE order_line ol JOIN item i ON i.i_id = ol.ol_i_id
-SET ol.ol_discount = (ol.ol_quantity * i.i_price *
-      CASE WHEN i.i_price >= 5000 THEN 10 WHEN i.i_price >= 2500 THEN 5 ELSE 0 END) DIV 100,
-    ol.ol_mig_state = 'MIGRATED'
-WHERE ol.ol_w_id = 1 AND ol.ol_d_id = 1 AND ol.ol_o_id BETWEEN 1001 AND 3000
-  AND ol.ol_mig_state = 'UNMIGRATED';
-
--- (4) Đối soát toàn bảng: invalid_rows phải bằng 0
-SELECT ol.ol_o_id, ol.ol_quantity, ol.ol_discount, ol.ol_mig_state,
-       (SELECT COUNT(*) FROM order_line ol2 JOIN item i2 ON i2.i_id = ol2.ol_i_id
-        WHERE ol2.ol_mig_state <> 'MIGRATED' OR ol2.ol_discount IS NULL
-           OR ol2.ol_discount <> (ol2.ol_quantity * i2.i_price *
-              CASE WHEN i2.i_price >= 5000 THEN 10 WHEN i2.i_price >= 2500 THEN 5 ELSE 0 END) DIV 100
-       ) AS invalid_rows
-FROM order_line ol
-ORDER BY ol.ol_o_id;
-```
-
-- Kết quả phải thấy: bốn câu ghi lần lượt sửa `1`, `1`, `0`, `2` dòng; bảng đối soát cuối có đủ 4 đơn (`1001 -> 1200`, `1002 -> 450`, `1003 -> 0`, `3002 -> 1200`), toàn bộ `'MIGRATED'` và `invalid_rows = 0`.
-- Lời thuyết minh: "Sau khi thêm cột, đơn mới `3002` ghi sẵn chiết khấu. Nếu chuyển lười trên đơn `1001`, lần đầu sửa 1 dòng, chạy lại lần hai sửa 0 dòng chứng minh tính lũy đẳng. Sau đó luồng Batch nền quét nốt các đơn `1002`, `1003` theo dải khóa chính. Câu truy vấn cuối xác nhận `invalid_rows = 0`."
-
-### 4.4. Cảnh 3: Đối chiếu Online DDL không chặn trên TiDB v8.5.7 (45 giây)
-
-Mục tiêu khán giả phải thấy: kịch bản giống hệt MySQL (1 phiên đọc giữ mở), nhưng giao dịch đọc và chèn đơn hàng mới vẫn chạy bình thường với `0 s` đóng băng.
-
-| Bước | Tab thực hiện | Lệnh chạy (`Ctrl+Enter`) | Kết quả hiện trên màn hình | Lời thuyết minh trực tiếp |
-| :---: | :--- | :--- | :--- | :--- |
-| **1** | `TiDB-1` | `USE demo_ose; BEGIN; SELECT * FROM order_line LIMIT 1;` *(KHÔNG COMMIT)* | Trả về 1 dòng, giữ giao dịch mở | "Chuyển sang TiDB với đúng kịch bản đó: kết nối 1 mở giao dịch đọc dài." |
-| **2** | `TiDB-2` | `USE demo_ose; ALTER TABLE order_line ADD COLUMN ol_discount BIGINT NULL, ADD COLUMN ol_mig_state VARCHAR(16) NOT NULL DEFAULT 'UNMIGRATED';` | Đang chờ phiên đọc cũ kết thúc | "Kết nối 2 phát lệnh `ALTER TABLE ADD COLUMN`. DDL của TiDB cũng tự đợi phiên đọc cũ kết thúc để tránh lỗi đổi lược đồ." |
-| **3** | `TiDB-3` | `USE demo_ose; SELECT * FROM order_line WHERE ol_o_id = 1001; INSERT INTO order_line VALUES (1, 1, 3001, 1, 1, 1);` | Chạy xong ngay, không bị treo | "Nhưng ở kết nối 3, khách hàng đọc đơn `1001` và chèn đơn mới `3001` đều hoàn tất ngay lập tức. Đây là khác biệt của Online DDL đa phiên bản trên TiDB: `0 s` đóng băng." |
-| **4** | `TiDB-1` rồi `TiDB-3` | Chạy `COMMIT;` ở `TiDB-1`, sau đó chạy truy vấn `DDL_JOBS` ở `TiDB-3` | `SCHEMA_STATE = public`, `STATE = synced` | "Khi kết nối 1 `COMMIT`, công việc DDL hoàn tất trạng thái `synced`." |
-
-Câu lệnh kiểm tra công việc DDL ở Bước 4 (`TiDB-3`):
-```sql
-SELECT JOB_ID, TABLE_NAME, JOB_TYPE, SCHEMA_STATE, STATE
-FROM information_schema.DDL_JOBS
-WHERE DB_NAME = 'demo_ose' AND TABLE_NAME = 'order_line'
-ORDER BY JOB_ID DESC LIMIT 1;
-```
-
-*(Tùy chọn khi hội đồng hỏi thêm về MongoDB trong phần Q&A: mở nhanh `mongosh` chạy khối mục D4 trong [`docs/demo.md`](demo.md) để cho thấy tài liệu cũ không có trường `ol_discount` vẫn sống chung với tài liệu mới và được chuyển đổi bằng `bulkWrite` với `writeConcern: {w: "majority", j: true}`.)*
-
-### 4.5. Phương án xử lý sự cố và dọn dẹp nhanh
-
-1. **Nếu cần chạy lại từ đầu trong 5 giây (khi chạy nháp hoặc lỡ tay bấm nhầm):**
-   - Bấm Stop các câu đang chờ, chạy `ROLLBACK;` ở `MySQL-1` và `TiDB-1`, sau đó chạy lại khối khởi tạo bảng `DROP TABLE IF EXISTS order_line, item; ...` ở Mục 4.1.
-2. **Nếu máy chiếu hoặc Docker gặp trục trặc bất ngờ tại phòng bảo vệ (Kế hoạch B):**
-   - Quay sẵn 1 đoạn video màn hình không tiếng dài ~90 giây ghi lại Cảnh 1, 2A và 3 rồi lưu trong cùng thư mục với file slide, kèm ảnh chụp 3 biểu đồ [`fig6_e1_mdl_freeze.png`](figures/2.4/fig6_e1_mdl_freeze.png), [`fig6_e2_strategies.png`](figures/2.4/fig6_e2_strategies.png) và [`fig6b_e3_q_sweep.png`](figures/2.4/fig6b_e3_q_sweep.png) để chuyển sang thuyết minh ngay không mất nhịp.
-3. **Dọn dẹp sau khi bảo vệ xong:**
-   ```sql
-   DROP DATABASE IF EXISTS demo_ose;
-   ```
-   ```bash
-   docker compose -f docker/compose.mysql.yml stop
-   docker compose -f docker/compose.tidb.yml stop
-   ```
+1. **Chuẩn bị trước khi lên bục:** Bật sẵn `docker compose -f docker/compose.mysql.yml up -d`, mở sẵn 4 kết nối độc lập từ màn hình Home trong MySQL Workbench (`127.0.0.1:13306`, `read time out = 300s`, cỡ chữ `16 pt`) và chạy trước khối tạo bảng `demo_ose` (xem mục D1 trong [`docs/demo.md`](demo.md)).
+2. **Thao tác 4 bước (35 giây):**
+   - Kết nối 1: `USE demo_ose; BEGIN; SELECT * FROM order_line LIMIT 1;` (không commit).
+   - Kết nối 2: `USE demo_ose; ALTER TABLE order_line ADD COLUMN ol_discount BIGINT NULL, ADD COLUMN ol_mig_state VARCHAR(16) NOT NULL DEFAULT 'UNMIGRATED', ALGORITHM=INSTANT;` -> cho khán giả thấy lệnh bị treo.
+   - Kết nối 3: `USE demo_ose; SELECT * FROM order_line WHERE ol_o_id = 1001;` -> khách đọc đơn cũng treo theo.
+   - Kết nối 4: chạy truy vấn `performance_schema.metadata_locks` chỉ rõ 3 trạng thái `SHARED_READ GRANTED`, `EXCLUSIVE PENDING`, `SHARED_READ PENDING`.
+   - Hủy lệnh ở Kết nối 2 (Kết nối 3 lập tức trả kết quả), rồi chạy lại với `SET SESSION lock_wait_timeout = 3;` -> báo `Error 1205` sau đúng 3 giây và tự giải phóng hàng đợi.
+3. **Dọn dẹp sau buổi bảo vệ:** `DROP DATABASE IF EXISTS demo_ose;` và `docker compose -f docker/compose.mysql.yml stop`.
