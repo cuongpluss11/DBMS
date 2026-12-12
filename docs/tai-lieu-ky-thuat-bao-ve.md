@@ -35,6 +35,12 @@
    - [7.2. Phản biện Nhóm 18 (Câu 1 & Câu 2): Điều tiết thích ứng trên MySQL & Mở rộng ngang TiDB](#72-phản-biện-nhóm-18-câu-1--câu-2-điều-tiết-thích-ứng-trên-mysql--mở-rộng-ngang-tidb)
    - [7.3. Phản biện Nhóm 1 (Phụ): Pha hết hàng, 11.600 deadlock/phút của chia slot & Con số 9,9× của MongoDB nhúng](#73-phản-biện-nhóm-1-phụ-pha-hết-hàng-11600-deadlockphút-của-chia-slot--con-số-99-của-mongodb-nhúng)
    - [7.4. Phản biện Nhóm 19 (Phụ): Lượng hàng kẹt trong slot & Khả năng giữ mức tăng 5,9–8,5× khi tồn kho nhỏ](#74-phản-biện-nhóm-19-phụ-lượng-hàng-kẹt-trong-slot--khả-năng-giữ-mức-tăng-5985-khi-tồn-kho-nhỏ)
+8. [Phần VII — Kiến trúc mã nguồn, lược đồ dữ liệu và luồng vận hành dự án](#8-phần-vii--kiến-trúc-mã-nguồn-lược-đồ-dữ-liệu-và-luồng-vận-hành-dự-án)
+   - [8.1. Sơ đồ luồng thực thi của bộ benchmark `flashsale`](#81-sơ-đồ-luồng-thực-thi-của-bộ-benchmark-flashsale)
+   - [8.2. Bản đồ giải mã từng tệp nguồn chính](#82-bản-đồ-giải-mã-từng-tệp-nguồn-chính)
+   - [8.3. Thiết kế lược đồ dữ liệu trên 3 DBMS](#83-thiết-kế-lược-đồ-dữ-liệu-trên-3-dbms)
+   - [8.4. Bốn đoạn mã hay bị hỏi sâu khi bảo vệ](#84-bốn-đoạn-mã-hay-bị-hỏi-sâu-khi-bảo-vệ)
+9. [Phần VIII — Lộ trình ôn tập và danh mục kiểm tra trước giờ bảo vệ](#9-phần-viii--lộ-trình-ôn-tập-và-danh-mục-kiểm-tra-trước-giờ-bảo-vệ)
 
 ---
 
@@ -545,12 +551,24 @@ Trong vận hành thực tế, đội ngũ thường phải thêm trường mớ
    - Thực nghiệm gộp trừ kho + chốt đơn trong 1 giao dịch ngắn, chưa mô hình hóa quy trình *giữ hàng có thời hạn (TTL)* → *chờ cổng thanh toán bên thứ ba* → *hoàn tồn nếu quá hạn*.
    - Tắt hoàn toàn các lớp đệm ngoài DB (CDN, Redis/Tair, hàng đợi thông điệp) để cô lập tầng giao dịch CSDL bền vững.
 
-### 5.3. Đối chiếu với kiến trúc Flash-sale thực tế (Phụ lục E)
+### 5.3. Đối chiếu với kiến trúc Flash-sale thực tế (Mục 2.7.4 & Phụ lục E)
 - **Shopify *[12]–[15]*:**
-  - *Phân tách tồn kho trên MySQL ACID (2026):* Shopify bỏ Redis quay về dùng MySQL ACID cho giữ hàng (*inventory reservations*) bằng cách tách thành **pool tối đa 1.000 dòng / sản phẩm** kết hợp `SELECT ... FOR UPDATE SKIP LOCKED` và `READ COMMITTED` — cùng nguyên lý phá điểm nóng khóa dòng 97% như **chia slot** của nhóm! *Điểm khác biệt cần nắm rõ:* Nhóm chia tĩnh $N \in \{1..27\}$ slot (mỗi slot chứa nhiều đơn vị) + chọn ngẫu nhiên, còn Shopify chia 1 dòng/đơn vị + `SKIP LOCKED` + nạp bù pool đồng bộ dưới khóa. Ngoài ra, nhóm **không đánh đồng `NOWAIT` với `SKIP LOCKED`** (vì `NOWAIT` trên 1 dòng làm 65% New-Order hủy, còn `SKIP LOCKED` bỏ qua dòng bận để lấy dòng rảnh khác).
-  - *Kiểm thử tải cực đoan BFCM & Backpressure:* Giống phát hiện Mục 2.2 của nhóm (chỉ lộ điểm gãy ở chế độ "một món"), Shopify phải thiết kế kịch bản riêng nhiều người tranh mua 1 sản phẩm và đo cả **số lượt checkout thành công** chứ không chỉ QPS. Tuy nhiên Shopify đặt điều tiết Nginx/Lua kèm hàng đợi công bằng theo thời gian đến ở biên mạng, còn nhóm đo điều tiết theo `p99` ở tầng ứng dụng.
-- **Shopee *[16]*:** Vận hành >20 cụm TiDB (>400 nút) cho các tải lớn cần mở rộng ngang và Online DDL, nhưng gặp bài học phải tối ưu lại mô hình dữ liệu/truy vấn khi chuyển từ MySQL sang TiDB — hoàn toàn tương đồng với ma trận 2×2 Mục 2.5 của nhóm (*tối ưu mô hình dữ liệu trước khi thêm TiKV*).
-- **Alibaba Cloud (Tair/Redis + Hàng đợi bất đồng bộ) *[17]*:** Đạt `>100.000 QPS` nhờ trừ tồn bằng Lua script trong RAM, nhưng **tính nguyên tử của Lua trong RAM không tự tạo giao dịch nguyên tử xuyên qua hàng đợi xuống CSDL đơn hàng** nếu thiếu cơ chế đối soát/phục hồi — đúng cùng bản chất khoảng hở nguyên tử mà nhóm đã phơi bày ở **MongoDB nhúng (Mục 2.3.3)**.
+  - *Phân tách tồn kho trên MySQL ACID (2026):* Shopify bỏ Redis quay về dùng MySQL ACID cho giữ hàng (*inventory reservations*) bằng cách tách thành **pool tối đa 1.000 dòng / sản phẩm** kết hợp `SELECT ... FOR UPDATE SKIP LOCKED` và `READ COMMITTED`, cùng nguyên lý phá điểm nóng khóa dòng 97% như **chia slot** của nhóm. Điểm khác biệt cần nắm rõ: nhóm chia tĩnh $N \in \{1..27\}$ slot (mỗi slot chứa nhiều đơn vị) và chọn ngẫu nhiên, còn Shopify chia 1 dòng/đơn vị kèm `SKIP LOCKED` và nạp bù pool đồng bộ dưới khóa. Nhóm không đánh đồng `NOWAIT` với `SKIP LOCKED`, vì `NOWAIT` trên 1 dòng làm 65% `New-Order` hủy ngay, còn `SKIP LOCKED` bỏ qua dòng bận để lấy dòng rảnh khác trong pool.
+  - *Kiểm thử tải cực đoan BFCM & Backpressure:* Giống phát hiện Mục 2.2 của nhóm (điểm gãy 2,8–3,7× chỉ lộ ở chế độ "một món"), Shopify xây dựng kịch bản riêng mô phỏng nhiều người tranh mua cùng 1 sản phẩm và đo cả **số lượt checkout thành công** bên cạnh QPS. Tuy nhiên Shopify đặt bộ điều tiết Nginx/Lua kèm hàng đợi công bằng theo thời gian đến ở tầng biên mạng, còn nhóm đo điều tiết theo `p99` ở tầng ứng dụng.
+- **Shopee *[16]*:** Vận hành >20 cụm TiDB (>400 nút) cho các tải lớn cần mở rộng ngang và Online DDL, nhưng khi gộp 1.000 bảng MySQL sang TiDB phải tối ưu lại mô hình dữ liệu và truy vấn. Quy luật này khớp với ma trận 2×2 Mục 2.5 của nhóm: tối ưu mô hình dữ liệu trước khi thêm nút TiKV.
+- **Alibaba Cloud (Tair/Redis + Hàng đợi bất đồng bộ) *[17]*:** Đạt `>100.000 QPS` nhờ trừ tồn bằng Lua script trong RAM và đẩy đơn qua hàng đợi, nhưng tính nguyên tử của Lua trong RAM không tự tạo giao dịch nguyên tử xuyên qua hàng đợi xuống CSDL đơn hàng nếu thiếu đối soát và phục hồi. Bản chất khoảng hở này trùng với đánh đổi của **MongoDB nhúng (Mục 2.3.3)**.
+
+**Ba nguyên tắc thực tiễn rút ra từ Mục 2.7.4:**
+1. **Tối ưu điểm nóng dữ liệu trước khi mở rộng phần cứng:** Phá tranh chấp trên bản ghi dùng chung mang lại hiệu quả lớn hơn thêm máy chủ đơn lẻ (Mục 2.4 và 2.5). Sau khi giải tỏa dòng tồn kho, cần theo dõi tiếp điểm nghẽn dịch chuyển sang bộ đếm mã đơn hoặc kết nối CSDL.
+2. **Đánh giá hiệu năng gắn liền với kết quả nghiệp vụ:** TPS tổng tăng có thể che giấu việc đơn đặt hàng thành công giảm (MongoDB ở 256 client hoặc MySQL `NOWAIT`). Đo Flash-sale cần đồng thời xét TPS, số đơn thành công, độ trễ đuôi `p99`, tỉ lệ hủy và ba luật tồn kho.
+3. **Bảo đảm tính đúng đắn theo ranh giới giao dịch:** Tính nguyên tử cục bộ (như `updateOne` trên 1 tài liệu hoặc Lua script trong RAM) không tự đảm bảo nhất quán toàn quy trình khi ứng dụng chết giữa chừng. Cần ràng buộc `UNIQUE(request_id)`, đọc đối chiếu trước khi thử lại và kiểm soát sổ tồn kho từ `order_line`.
+
+**Quy trình 5 bước áp dụng tham khảo (Phụ lục E.4):**
+1. *Khảo sát tải và tạo kịch bản cực đoan:* Đo cả tải phân tán lẫn kịch bản nhiều người mua cùng một sản phẩm (như BFCM của Shopify [13] và Mục 2.2).
+2. *Đặt mốc đối chứng và tiêu chí đúng đắn:* Dùng cập nhật có điều kiện trong giao dịch ACID làm mốc, định nghĩa rõ các luật bất biến (mở rộng thêm giữ hàng TTL và hoàn tồn nếu có).
+3. *Chẩn đoán và chọn lớp tối ưu:* Chia tồn kho, tách bộ đếm dùng chung, giám sát nút thắt kế tiếp; chỉ bật điều tiết khi hiệu chỉnh ngưỡng theo độ trễ nền và chỉ thêm nút lưu trữ khi có bằng chứng giới hạn tài nguyên.
+4. *Đo lại toàn diện:* Đối chiếu TPS, số đơn thành công, `p99`, tỉ lệ lỗi và kết quả kiểm tra bất biến trước và sau tối ưu.
+5. *Kiểm chứng trước sản xuất:* Bổ sung bài test cho pha hết hàng, giữ hàng TTL, thanh toán lỗi, thông điệp trùng, sự cố sập nút DBMS và failover.
 
 ---
 
@@ -811,6 +829,93 @@ Trong vận hành thực tế, đội ngũ thường phải thêm trường mớ
 3. **Quy tắc chọn số slot $N$ & cơ chế chống kẹt cho thực tế sản xuất:**
    - **Chọn $N$ thích ứng theo $S$ và $q_{\max}$:** Thay vì cố định $N = 27$ cho mọi mặt hàng, đặt $N = \min\big(N_{\max},\, \max(1, \lfloor S / (k \cdot q_{\max}) \rfloor)\big)$ (với $k \approx 10..20$ đơn/slot). Với $S = 1.000$ và $q_{\max}=10$, chỉ nên chia $N = 3..9$ thay vì $27$.
    - **Xử lý pha đuôi (chống kẹt tuyệt đối):** Khi tổng tồn giảm dưới ngưỡng (ví dụ $< 5\% \cdot S$), chạy tác vụ **gom tồn về 1 slot cuối (slot compaction)** trong cùng giao dịch ACID, hoặc dùng cơ chế **pool 1 dòng/đơn vị + `FOR UPDATE SKIP LOCKED`** kiểu Shopify [12] để vừa chống kẹt 0%, vừa tránh dò vòng tròn khi hết hàng.
+
+---
+
+## 8. Phần VII — Kiến trúc mã nguồn, lược đồ dữ liệu và luồng vận hành dự án
+
+Phần này giúp nắm chắc cách mã nguồn trong kho `cuongpluss11/DBMS` thực thi từng thí nghiệm, vị trí của từng hàm quan trọng và cách trả lời trực tiếp khi hội đồng yêu cầu mở mã nguồn đối chứng.
+
+### 8.1. Sơ đồ luồng thực thi của bộ benchmark `flashsale`
+
+```mermaid
+flowchart TD
+    CLI["cli.py (lenh flashsale load / run / reset / validate)"] --> RUN["benchmark/runner.py (da tien trinh, 30s warmup + 60s do)"]
+    RUN --> GEN["workload/generator.py (Zipf theta, hoan vi theo seed, 1-4 kho)"]
+    GEN --> FEED["Vong dong hoac ArrivalFeed vong mo (throttle.py)"]
+    FEED --> THR["SharedThrottle AIMD (chi bat voi p3)"]
+    THR --> RET["workload/retry.py (run_request: backoff 10..160ms + lookup commit mo ho)"]
+    RET --> TXN["transactions/core.py (New-Order p0/p1/p2, Payment, old_order, design_b, SP)"]
+    TXN --> ADP["adapters/sql.py (PyMySQL) / adapters/mongo.py (PyMongo)"]
+    ADP --> DB["MySQL 8.4.8 / MongoDB 8.0.20 / TiDB v8.5.7"]
+    DB --> VAL["validation/checks.py (INV1 + INV2 + INV3 + doc_reconciliation + migration_check)"]
+```
+
+### 8.2. Bản đồ giải mã từng tệp nguồn chính
+
+| Tệp nguồn | Lớp / Hàm cốt lõi | Nhiệm vụ trong dự án | Khi nào hội đồng có thể hỏi tới |
+| :--- | :--- | :--- | :--- |
+| `src/flashsale/cli.py` | `load`, `run`, `reset`, `validate`, `smoke`, `doctor` | Giao diện dòng lệnh điều phối vòng đời một lượt đo từ nạp dữ liệu tới đối soát | Hỏi cách tái lập một điểm đo hoặc cách `flashsale reset` khôi phục trạng thái giữa 3 lần lặp |
+| `src/flashsale/data/schema.py` | `TABLES`, `EXTRA_TABLES`, `ddl()` | Khai báo 9 bảng TPC-C, bảng phụ `stock_slot`, chỉ mục `UNIQUE(request_id)`, `AUTO_RANDOM` và tắt FK | Hỏi khóa chính từng bảng, lý do tắt FK hoặc cách tạo khóa `o_seq AUTO_RANDOM` ở Nhóm D |
+| `src/flashsale/data/placement.py` | Tách Region và chuyển Leader qua PD API | Chạy `SPLIT TABLE ... BY (...)`, gọi PD HTTP API `transfer-peer` / `transfer-leader`, đối chiếu `SHOW TABLE REGIONS` | Hỏi cách đảm bảo 136 Region của `stock_slot` được rải đều `46/45/45` lên 3 TiKV ở Mục 2.5 |
+| `src/flashsale/workload/generator.py` | Bộ sinh yêu cầu Zipf & định tuyến kho | Ánh xạ hạng Zipf qua hoán vị cố định theo seed, sinh `request_id = <run_id>-...` | Hỏi tại sao hoán vị mặt hàng theo seed (tránh gom món nóng liền kề ở đầu B+Tree/Region) |
+| `src/flashsale/workload/retry.py` | `run_request()`, `MAX_RETRIES = 5` | Thử lại với backoff `10, 20, 40, 80, 160 ms`, chặn gửi lại mù khi `exc.ambiguous = True` bằng `lookup()` | Hỏi cách chống trùng đơn khi mất mạng ngay sau `COMMIT` và tại sao `p99` MongoDB dừng quanh `345 ms` |
+| `src/flashsale/workload/throttle.py` | `SharedThrottle`, `next_limit()`, `ArrivalFeed` | Điều tiết AIMD theo `p99` dịch vụ (tách khỏi chờ hàng đợi) và bộ phát tải vòng mở chống *Coordinated Omission* | Hỏi vì sao `p3` tụt 22–48% trên MySQL ở ngưỡng `500 ms` và cấu trúc tải vòng mở khác vòng đóng chỗ nào |
+| `src/flashsale/transactions/core.py` | `execute()`, `ensure_order_ids()`, `take_stock()`, `new_order()`, `new_order_b()`, `old_order()` | Hiện thực hóa đủ 4 phương pháp trừ kho (`p0`, `p1`, `p2`, `legacy`), cấp mã đơn theo lô, khóa tăng dần, `NOWAIT`, Stored Procedure và MongoDB nhúng | Hỏi cách chia slot dò vòng tròn gây 11.600 deadlock ở pha hết hàng, hoặc điểm hở nguyên tử của `new_order_b()` |
+| `src/flashsale/faults.py` & `scripts/fault_kill_cycles.py` | `FaultyAdapter`, `CommitWindowAdapter` | Tiêm lỗi xác định trước/sau commit và chèn trễ sau `COMMIT` để `SIGKILL` đánh trúng cửa sổ "đã commit, chưa ACK" | Hỏi tại sao chèn `--post-commit-delay-ms` không đổi ngữ nghĩa ACID và vai trò của đối chứng âm `--idempotency-off` |
+| `src/flashsale/validation/checks.py` | `check()`, `validate()` | Kiểm chứng 3 luật tồn kho (`nonnegative`, `reconciliation` từ `order_line`, `idempotency`), gọi `doc_reconciliation` kiểm chéo trực tiếp trên DB | Hỏi bằng cách nào đảm bảo validator Python không đếm thiếu đơn hoặc che giấu mất cập nhật |
+| `src/flashsale/e1_ddl.py` & `src/flashsale/migration.py` | `execute_ddl_action()`, `run_long_read_txn()`, `migrate_background()`, `compute_discount()` | Chạy thí nghiệm E1 (MDL, `lock_wait_timeout = 3`), chuyển dữ liệu Eager/Batch/Lazy và kiểm tra 6 điều kiện chuyển đổi | Hỏi công thức `ol_discount`, cách Batch `1.000` quét tiền tố khóa chính và chụp `metadata_locks` |
+| `scripts/verify_doc_numbers.py` | Trình kiểm chéo CSV/JSON với tài liệu | Đối chiếu tự động 285 ô số liệu giữa `docs/` và `results/official/` (kết quả 0 sai lệch) | Hỏi độ tin cậy và khả năng truy xuất nguồn gốc số liệu báo cáo |
+
+### 8.3. Thiết kế lược đồ dữ liệu trên 3 DBMS
+
+1. **Chín bảng TPC-C gốc (`TABLES` trong `src/flashsale/data/schema.py`):**
+   - `warehouse(w_id)`, `item(i_id)`, `district(d_w_id, d_id)` (chứa bộ đếm `d_next_o_id`), `stock(s_w_id, s_i_id)` (100.000 dòng/kho), `customer(c_w_id, c_d_id, c_id)`.
+   - Ba bảng ghi đơn: `orders(o_w_id, o_d_id, o_id)` kèm `UNIQUE(request_id)` và chỉ mục `ix_run_id`, `new_order(no_w_id, no_d_id, no_o_id)`, `order_line(ol_w_id, ol_d_id, ol_o_id, ol_number)` (`2.998.678` dòng nạp sẵn ở `W = 10`).
+   - Bảng thanh toán: `history` kèm `UNIQUE(request_id)`.
+   - Cả 3 hệ tắt `FOREIGN KEY` mặc định để tránh InnoDB đặt khóa chia sẻ `S-lock` lên dòng cha (`district`/`customer`) khi chèn đơn, giữ sân chơi đồng nhất với MongoDB. Khi chạy đối chứng âm `--idempotency-off`, `ddl()` hạ `UNIQUE KEY uq_request_id` xuống thành `KEY ix_request_id` thường.
+2. **Bảng mở rộng `stock_slot` cho chia slot (`p2`):**
+   - Khóa chính `(ss_w_id, ss_i_id, ss_slot)` chứa `ss_quantity`, `ss_ytd`, `ss_order_cnt`.
+   - Được giữ trong `EXTRA_TABLES` (ngoài `TABLES`), chỉ tạo khi chạy `p2` và xóa sạch khi `reset`, giúp phép đếm 9 bảng của Mục 2.1 không bị ảnh hưởng.
+3. **Khác biệt lược đồ riêng của TiDB và MongoDB:**
+   - **TiDB:** Mọi bảng có khóa chính khai báo `CLUSTERED`; bảng `history` gắn `SHARD_ROW_ID_BITS = 4 PRE_SPLIT_REGIONS = 4` để rải ghi ngay từ đầu; Nhóm D (Mục 2.5) đổi khóa chính `orders` sang `o_seq AUTO_INCREMENT` hoặc `o_seq AUTO_RANDOM` kèm `UNIQUE KEY uq_order_key (o_w_id, o_d_id, o_id)`.
+   - **MongoDB Thiết kế (a) vs (b):** Thiết kế (a) tách 9 collection giống 9 bảng SQL và chạy multi-document transaction (`readConcern: "snapshot"`, `writeConcern: {w: "majority", j: true}`). Thiết kế (b) bỏ multi-document transaction và nhúng mảng `order_lines` trực tiếp vào tài liệu `orders` (collection `order_line` giữ nguyên số dòng nạp ban đầu).
+4. **Lược đồ đích của thí nghiệm Đổi lược đồ trực tuyến (Mục 2.6):**
+   - Mở rộng bảng lớn nhất `order_line` (`2.998.678` dòng) thêm `ol_discount BIGINT NULL` và `ol_mig_state VARCHAR(16) NOT NULL DEFAULT 'UNMIGRATED'` (MongoDB không cần DDL, tài liệu cũ thiếu trường được hiểu là `UNMIGRATED`).
+   - Phép biến đổi xác định, lũy đẳng: `ol_discount = floor(ol_quantity * i_price * r / 100)`, với `r = 10` khi `i_price >= 5000`, `r = 5` khi `2500 <= i_price < 5000`, còn lại `r = 0`.
+   - Batch nền và Eager quét theo đúng tiền tố khóa chính `(ol_w_id, ol_d_id, ol_o_id <= 3000)` để không chạm vào vùng đơn mới (`ol_o_id > 3000`, vốn đã ghi sẵn `ol_discount` và `'MIGRATED'`).
+
+### 8.4. Bốn đoạn mã hay bị hỏi sâu khi bảo vệ
+
+1. **Chống trùng đơn sau commit mơ hồ (`src/flashsale/workload/retry.py`, hàm `run_request`):**
+   - Khi bắt được `DBError` có cờ `exc.ambiguous = True` (ví dụ đứt kết nối ngay lúc `COMMIT`), biến `unresolved` chuyển thành `True`.
+   - Trước mọi lần gửi lại, điều kiện `if not unresolved or lookup(db, req) is None:` ép chương trình phải đọc đối chiếu `request_id` trong `orders` (hoặc `history`) thành công. Nếu đơn đã nằm trong DB thì trả `success` ngay; nếu hết 5 lần thử lại vẫn không đọc xác minh được thì trả `unknown_commit` để đánh dấu `INVALID`, tuyệt đối không bỏ qua im lặng.
+2. **Vì sao `ensure_order_ids()` chạy ngoài giao dịch chính (`src/flashsale/transactions/core.py`, dòng 71–98):**
+   - Trong MySQL/TiDB, phát lệnh `BEGIN` khi đang nằm trong một giao dịch mở sẽ tự động `COMMIT` ngầm giao dịch trước đó. Vì vậy `execute()` gọi `ensure_order_ids()` (mở `db.atomic()` riêng, khóa `district`, tăng `d_next_o_id` thêm `50`, commit ngay) **trước** khi vào `with db.atomic():` của `new_order()`. Nếu giao dịch đặt hàng sau đó bị `ROLLBACK`, mã đã cấp trong bộ đệm worker không trả lại nên sinh khoảng trống mã (`gap`), nhưng không bao giờ trùng mã.
+3. **Điểm hở nguyên tử của MongoDB nhúng (`src/flashsale/transactions/core.py`, hàm `_new_order_b`, dòng 203–246):**
+   - Hàm chạy lần lượt: `take_counter` lấy `order_id` -> lặp `updateOne` trừ từng món trong `stock` -> `insert` tài liệu `orders` chứa mảng `order_lines` -> đặt `keep_stock = True`.
+   - Nếu lỗi thông thường xảy ra trước khi chèn `orders`, khối `except BaseException:` cố gắng hoàn kho tối đa 3 lần cho các món trong danh sách `deducted`. Tuy nhiên khi tiến trình bị giết bằng `SIGKILL`, khối `except` không có cơ hội thực thi nên tồn kho bị mất vĩnh viễn dù không có đơn hàng (vi phạm INV2).
+4. **Chống *Coordinated Omission* và tự khuếch đại trên `SharedThrottle` (`src/flashsale/workload/throttle.py`):**
+   - `ArrivalFeed` phát yêu cầu theo mốc thời gian định lịch `arrival = start + count * interval` và lưu cặp `(req, arrival)` vào hàng đợi hữu hạn `queue.Queue(64)`. Độ trễ cuối cùng đo từ `arrival` nên tính đủ cả thời gian chờ hàng đợi.
+   - Ngược lại, `SharedThrottle.observe(service_ms, aborted)` chỉ đưa **độ trễ dịch vụ của DB** (không tính chờ hàng đợi) vào biểu đồ 61 ô log (`1.2^i ms`) để quyết định tăng `+1` hay giảm `limit // 2`, tránh vòng lặp khuếch đại giả khi hàng đợi ứng dụng dài ra.
+
+---
+
+## 9. Phần VIII — Lộ trình ôn tập và danh mục kiểm tra trước giờ bảo vệ
+
+### 9.1. Lộ trình học nhanh trong 3 vòng
+
+1. **Vòng 1 (Hiểu khung lớn, ~30 phút):** Đọc Phần 1 (6 câu hỏi nghiên cứu), Bảng tổng hợp 2.5 (cơ chế phản ứng của 3 hệ), Phần 3.1–3.2 (5 tùy biến TPC-C và ngân sách AWS `24 vCPU / 60 GiB / 3 GiB cache / 3.000 IOPS`) và Phần 5.1–5.3 (ma trận đánh đổi và 3 nguyên tắc thực tiễn Mục 2.7.4).
+2. **Vòng 2 (Nắm vững cơ chế và 5 cụm thực nghiệm, ~60 phút):** Học Phần 4.1–4.5 theo đúng mạch *hiện tượng -> con số -> cơ chế nội bộ -> đánh đổi* và đọc Phần 8.3–8.4 để mở được đúng tệp mã nguồn khi hội đồng hỏi.
+3. **Vòng 3 (Luyện phản xạ phản biện và chạy thử demo, ~45 phút):** Đọc kỹ 4 câu phản biện chính thức ở Phần 7 (Nhóm 11, 18, 1, 19), lướt nhanh 20 câu ở Phần 6, rồi chạy nháp đúng 1 lần theo kịch bản tại [`docs/kich-ban-thuyet-trinh-va-demo.md`](kich-ban-thuyet-trinh-va-demo.md) (và tài liệu lệnh đầy đủ tại [`docs/demo.md`](demo.md)).
+
+### 9.2. Danh mục tự kiểm tra trước khi bước vào phòng bảo vệ
+
+- Nói trôi chảy trong 60 giây lý do tùy biến TPC-C và vì sao phải giữ đĩa `3.000 IOPS` cùng buffer pool `3 GiB`.
+- Phân biệt rành mạch 3 "bẫy số liệu": (1) `INV1` không âm nhưng vẫn bán vượt gấp `7,6×` ở `p0`; (2) TPS tổng tăng ở MongoDB 256 client và MySQL `NOWAIT` trong khi số đơn thành công giảm; (3) `p99` gộp toàn pha che khuất treo `57 s` của MySQL `mdl_freeze`.
+- Giải thích được bằng cơ chế vì sao `p0` lỗi trên MySQL/TiDB (`REPEATABLE READ` + current read) nhưng không lỗi trên MongoDB snapshot (`First-Updater-Wins`), vì sao chia slot gặp `11.600` deadlock/phút ở pha hậu hết hàng (dò vòng tròn trong `REPEATABLE READ`), và cách vá bằng khóa theo thứ tự tăng dần hoặc `READ COMMITTED` / `SKIP LOCKED`.
+- Chủ động nêu rõ 4 nhóm giới hạn (Mục 5.2): nhãn *sơ bộ* 1 VM Docker của Mục 2.6, `rf = 1` ở lượt chính TiDB, cách chia `16 + 2 + 6 vCPU` trên TiDB, và mô hình lỗi chỉ dừng ở sập ứng dụng chưa gồm failover nút DBMS.
+- Kiểm tra sẵn môi trường demo trên máy thuyết trình theo danh mục trong [`docs/kich-ban-thuyet-trinh-va-demo.md`](kich-ban-thuyet-trinh-va-demo.md).
 
 ---
 

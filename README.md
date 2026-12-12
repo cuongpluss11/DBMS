@@ -215,6 +215,8 @@ python scripts/verify_doc_numbers.py
 
 ## 6. Tài liệu tham chiếu bổ sung trong Repo
 
+- [`docs/tai-lieu-ky-thuat-bao-ve.md`](docs/tai-lieu-ky-thuat-bao-ve.md): Tài liệu kỹ thuật chuyên sâu, kiến trúc mã nguồn, lược đồ 3 DBMS và cẩm nang giải đáp phản biện bảo vệ.
+- [`docs/kich-ban-thuyet-trinh-va-demo.md`](docs/kich-ban-thuyet-trinh-va-demo.md): Kịch bản thuyết trình 12–15 phút, nội dung slide gợi ý cho bản mẫu Canva và kịch bản demo trực tiếp đổi lược đồ khi đang bán hàng.
 - [`docs/demo.md`](docs/demo.md): Lệnh chạy lại các kịch bản demo trên Docker.
 - [`infra/aws/README.md`](infra/aws/README.md): Cấu hình Terraform, TiUP topology và quy trình vận hành hạ tầng AWS nhiều máy ảo.
 - [`docs/assumptions.md`](docs/assumptions.md): Các quyết định thiết kế có chủ đích và khác biệt so với TPC-C chuẩn.
