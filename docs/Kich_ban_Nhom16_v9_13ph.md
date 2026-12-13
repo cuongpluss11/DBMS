@@ -1,6 +1,6 @@
 # Flash-sale trên MySQL, MongoDB và TiDB · Kịch bản v9
 
-**19 slide chính · 13 phút · 1 người trình bày · 4 slide phản biện ngoài giờ trình bày**
+**19 slide chính · 13 phút · 1 người trình bày · 6 slide phản biện ngoài giờ trình bày**
 
 Bắt đầu mỗi slide bằng câu in đậm ở mục **Câu dẫn đề xuất**, sau đó nói tiếp các đoạn bên dưới. Câu dẫn đã nằm trong thời lượng của từng slide. Chữ nghiêng là gợi ý thao tác khi trình bày. Tên mục báo cáo dùng để tra cứu khi tập.
 
@@ -80,7 +80,7 @@ Hai, làm sao phá nghẽn mà vẫn trừ đúng hàng, không trùng đơn?
 
 Ba, trên TiDB, thêm máy và bản sao ảnh hưởng tốc độ ghi ra sao?
 
-Bốn, cách cập nhật đơn cũ nào ít gián đoạn bán hàng nhất?
+Bốn, thay đổi các trường trong lược đồ khi bán hàng thế nào để ít chặn nhất?
 
 ### Slide 5. So sánh kiến trúc MySQL, MongoDB và TiDB
 
@@ -318,64 +318,89 @@ Bốn, đổi lược đồ nên giới hạn chờ khóa rồi chuyển theo l�
 
 ## Phản biện ngoài 13 phút
 
-Chọn đúng slide tương ứng với câu hỏi của giảng viên hoặc nhóm phản biện. Slide 21 có hai phần trả lời độc lập.
+Chọn đúng slide tương ứng với câu hỏi của giảng viên hoặc nhóm phản biện (6 slide: Hỏi đáp 1/6 đến 6/6).
 
-### Slide 20. Kiểm chứng bán vượt tồn kho khi đọc rồi ghi đè
+### Slide 20. Tồn kho không âm vẫn có thể bán vượt
 
-**NHÓM 11** · Mục 2.3.1
+**NHÓM 11** · Mục 2.3.1 · Hỏi đáp 1/6
 
-*Chỉ hai cột Đã bán và Vượt tồn. Nhấn mạnh sự khác biệt giữa "tồn không âm" và "bán đúng số hàng".*
-
-#### Câu dẫn đề xuất
-
-**Điểm cốt lõi cần phân biệt ở đây là tồn kho không âm chưa đồng nghĩa với việc không bán vượt tồn.**
-
-Trên bảng đối soát với tồn đầu 1.000 sản phẩm, cả ba hệ đều kết thúc ở tồn cuối bằng 0. Nhưng khi cộng trực tiếp từ sổ đơn hàng đã chốt, MySQL đã bán tới 7.629 sản phẩm và TiDB bán 7.586 sản phẩm — tức là bán vượt hơn 6.500 sản phẩm.
-
-Nguyên nhân là trong cách đọc rồi ghi đè, lệnh đọc thường lấy ảnh chụp cũ không khóa, còn lệnh cập nhật lại ghi đè giá trị tuyệt đối mà ứng dụng đã tính nên các giao dịch xóa mất kết quả trừ của nhau. Riêng MongoDB giao dịch không bị vì WiredTiger phát hiện xung đột ghi trên cùng tài liệu, hủy giao dịch đến sau để ứng dụng đọc lại từ đầu. Kết luận này gắn với cách ghi và cấu hình cụ thể trong bảng.
-
-### Slide 21. Ngưỡng điều tiết và hiệu quả thêm TiKV
-
-**NHÓM 18** · Mục 2.4.3 và 2.5.1
-
-*Dùng bảng trái cho câu hỏi về điều tiết trên MySQL, bảng phải cho câu hỏi về hiệu quả thêm TiKV.*
+*Chỉ cột Tồn cuối (đều bằng 0) đối chiếu ngay với hai cột Đã bán và Vượt tồn.*
 
 #### Câu dẫn đề xuất
 
-**Đây là hai phép so sánh độc lập: một về ngưỡng điều tiết trên MySQL, và một về tách riêng lợi ích thêm máy trên TiDB.**
+**Có bán vượt: tồn kho không âm chưa đồng nghĩa với việc không bán vượt tồn.**
 
-**Điều tiết trên MySQL**
+Trên bảng đối soát với tồn đầu 1.000 sản phẩm, cả ba hệ đều kết thúc ở tồn cuối bằng 0. Nhưng cộng từ sổ đơn đã chốt, MySQL đã bán 7.629 sản phẩm và TiDB bán 7.586 sản phẩm — vượt hơn 6.500 sản phẩm.
 
-Ở bảng bên trái, p99 là mốc thời gian mà 99% yêu cầu đã hoàn thành. Khi chưa bật điều tiết, p99 tự nhiên của MySQL ở tải cao đã là 1.736 mili giây. Vì vậy, đặt ngưỡng 500 mili giây khiến bộ điều tiết hiểu nhầm hệ thống quá tải và từ chối quá sớm, làm TPS giảm 48%. Khi nới ngưỡng lên 2.000 mili giây, TPS phục hồi về 2.034 — ngang mức ban đầu.
+Hãy hình dung kho còn 10, khách A mua 3 và khách B mua 5 cùng đọc thấy 10: A ghi 7, B ghi đè 5, sổ bán ghi 8 nhưng kho chỉ giảm 5 thay vì còn 2. TiDB và MongoDB cùng đọc snapshot nhưng khác nhau ở lúc ghi: MongoDB phát hiện xung đột ghi, hủy giao dịch đến sau để đọc lại, còn MySQL và TiDB bi quan vẫn cho ghi đè. Cách sửa triệt để là trừ kho bằng một lệnh UPDATE có điều kiện.
 
-**Thêm máy lưu trữ cho TiDB**
+### Slide 21. Chia slot: khuyến nghị cho pha còn hàng
 
-Ở bảng bên phải, muốn đo riêng lợi ích của việc thêm máy từ một lên ba TiKV thì phải giữ cố định cách lưu tồn kho: với một dòng tồn chỉ tăng 1,22 đến 1,29 lần, còn khi cùng dùng 27 slot thì tăng 2,51 đến 2,64 lần. Mức 3,44 đến 3,80 lần là hiệu ứng gộp khi thay đổi đồng thời cả hai yếu tố.
+**NHÓM 1** · Mục 2.4.1 và 2.7.3 · Hỏi đáp 2/6
 
-### Slide 22. Giới hạn của chia slot khi gần hết hàng
-
-**NHÓM 1** · Mục 2.4.1 và 2.7.3
-
-*Đối chiếu trực tiếp cột Khởi động (30 giây) với cột Đo chính (60 giây).*
+*Đối chiếu cột Còn hàng bên trái (tăng 5,9–8,5 lần) với cột Hết hàng bên phải (số lượt từ chối giảm trên cả ba hệ).*
 
 #### Câu dẫn đề xuất
 
-**Điểm mấu chốt để đọc đúng bảng này là toàn bộ 1.000 sản phẩm đã bán hết ngay trong 30 giây khởi động.**
+**Khuyến nghị chia slot dựa trên pha còn hàng, còn khi kho đã hết thì hành vi sẽ đảo ngược.**
 
-Chính vì kho đã cạn trước khi vào pha đo chính, nên trong 60 giây đo chính số đơn thành công bằng 0 — hoàn toàn không phải do chia slot không bán được hàng.
+Khi còn hàng (64 khách, một món nóng), chia 27 slot kèm cấp mã đơn theo lô tăng tốc 5,9 đến 8,5 lần so với trừ có điều kiện.
 
-Tuy nhiên, bảng này cũng phơi bày một chi phí thật của chia slot lúc kho cạn: mỗi yêu cầu mới phải dò vòng qua cả 9 slot trước khi bị từ chối, trong khi cách một dòng chỉ kiểm tra đúng một dòng. Việc dò nhiều slot đồng thời làm số lần khóa chéo tăng mạnh lên hơn 11.500 lần, dù để khẳng định nguyên nhân sâu hơn cần phân tích thêm nhật ký khóa. Vì vậy, để đánh giá pha gần hết hàng cần đo ngay từ đơn đầu tiên chứ không bỏ qua pha khởi động.
+Ngược lại, trong lượt tồn nhỏ 1.000 với 9 slot, khi kho đã cạn thì chia slot xử lý từ chối chậm hơn trên cả ba hệ — ví dụ TiDB giảm từ 21.000 xuống 2.400 lượt từ chối mỗi phút — vì mỗi yêu cầu phải dò hết cả 9 slot. Riêng MySQL phát sinh thêm khoảng 11.600 deadlock mỗi phút vì ở mức REPEATABLE READ vẫn giữ khóa trên slot không đủ hàng. Vì vậy thực tế nên chia slot lúc còn hàng và chặn sớm khi hết hàng; cơ chế chặn sớm này nhóm chưa đo.
 
-### Slide 23. Phân mảnh tồn kho và nguy cơ từ chối nhầm
+### Slide 22. 9,9 lần: hai thay đổi cùng lúc
 
-**NHÓM 19** · Mục 2.4.1 và 2.7.3
+**NHÓM 1** · Mục 2.4.4 và 2.3.3 · Hỏi đáp 3/6
 
-*Giải thích ví dụ [2, 1, 1] ở cuối trước cho người nghe hình dung, sau đó mới chốt công thức và hàng cuối của bảng.*
+*Chỉ thẳng vào hàng Tỷ lệ thử lại (44,3% tụt xuống 0%) để giải thích nguyên nhân chính.*
 
 #### Câu dẫn đề xuất
 
-**Cần phân biệt rạch ròi giữa cận trên lý thuyết có thể bị kẹt với lượng hàng thực tế còn lại lúc khách bị từ chối.**
+**Mức tăng 9,9 lần trên MongoDB là kết quả của hai thay đổi cùng lúc: nhúng tài liệu và bỏ giao dịch nhiều tài liệu.**
 
-Hãy xem ví dụ ở dưới: ba slot lần lượt còn 2, 1 và 1 chiếc. Tổng kho vẫn còn 4 chiếc, nhưng khách cần mua 3 chiếc sẽ bị từ chối vì không slot nào một mình đủ 3. Trong khi đó, khách mua 1 chiếc vẫn mua được bình thường.
+Nhóm chưa đo tách riêng từng yếu tố, nhưng bảng số liệu cho thấy nhiều khả năng phần lớn mức tăng đến từ việc bỏ giao dịch nhiều tài liệu, vì tỷ lệ yêu cầu phải thử lại giảm hẳn từ 44,3% xuống 0%, kéo số đơn thành công trong 60 giây từ 16.446 lên 250.616 đơn.
 
-Các số trong bảng là giới hạn xấu nhất theo lý thuyết: với N slot và đơn mua q chiếc, nếu không slot nào đủ thì mỗi slot còn tối đa q trừ 1 chiếc. Chẳng hạn với 27 slot và đơn mua 10 chiếc, tối đa là 243 chiếc có thể bị kẹt đối với đơn đó. Để biết con số thực tế tại thời điểm từ chối, hệ thống cần ghi nhật ký số dư từng slot ngay lúc đơn bị báo hết hàng.
+Tuy nhiên đánh đổi rất rõ: khi bỏ giao dịch đa tài liệu, nếu ứng dụng chết giữa bước trừ kho và bước ghi đơn thì kho đã giảm mà không có đơn tương ứng, vi phạm luật khớp sổ.
+
+### Slide 23. Hàng kẹt trong slot và tồn kho nhỏ
+
+**NHÓM 19** · Mục 2.4.1 và 2.7.3 · Hỏi đáp 4/6
+
+*Nhấn mạnh rõ phần chưa đo thực tế trên DBMS, chỉ ví dụ [2, 1, 1] trước rồi đọc bảng cận lý thuyết.*
+
+#### Câu dẫn đề xuất
+
+**Nhóm chưa đo lượng hàng kẹt thực tế và chưa chạy 27 slot với tồn kho nhỏ, nên không khẳng định mức tăng 5,9 đến 8,5 lần vẫn giữ nguyên.**
+
+Các lượt tồn 1.000 với 9 slot đều đúng cả ba luật, nhưng sau khi hết hàng thì chậm hơn trừ có điều kiện. Về phân mảnh, ví dụ ba slot còn 2, 1 và 1: tổng còn 4 nhưng khách mua 3 vẫn bị từ chối oan.
+
+Bảng trên là cận trên lý thuyết N × (q − 1): khách cần mua 10 chiếc chỉ bị từ chối khi mọi slot đều còn tối đa 9 chiếc, tức tối đa 81 chiếc với 9 slot và 243 chiếc với 27 slot. Mô phỏng riêng (chưa chạy trên DBMS) cho trung vị lần từ chối oan đầu tiên xuất hiện khi kho còn 12 sản phẩm ở 9 slot và 40 sản phẩm ở 27 slot. Lưu ý hàng không bị kẹt vĩnh viễn vì các đơn nhỏ hơn vẫn mua được bình thường.
+
+### Slide 24. Khả năng mở rộng TiDB khi thêm TiKV
+
+**NHÓM 18** · Mục 2.5.1 · Hỏi đáp 5/6
+
+*Đi theo ba hàng bảng từ trên xuống, kết hợp nêu chỉ số CPU ba TiKV để chứng minh tải đã trải đều.*
+
+#### Câu dẫn đề xuất
+
+**Không hẳn là TiDB mở rộng kém — TiDB mở rộng được, với điều kiện thiết kế dữ liệu để trải đều tải ghi.**
+
+Nếu giữ một dòng tồn kho, toàn bộ lệnh ghi đi qua một Region và một Leader duy nhất nên CPU ba nút TiKV lệch rõ (66%, 123%, 63%) và thêm từ một lên ba TiKV chỉ tăng 1,22 đến 1,29 lần (616 lên 751 TPS).
+
+Khi chia thành 27 slot, tải ghi dàn đều giúp cả ba nút TiKV cùng hoạt động sát trần (138%, 199%, 190% trên trần 200%), lúc này thêm từ một lên ba TiKV tăng 2,51 đến 2,64 lần (845 lên 2.121 TPS). Còn mức 3,44 đến 3,80 lần là hiệu ứng gộp khi thay đổi cả thiết kế dữ liệu lẫn số máy.
+
+### Slide 25. Ngưỡng điều tiết trên MySQL
+
+**NHÓM 18** · Mục 2.4.3 · Hỏi đáp 6/6
+
+*Chỉ thẳng vào hàng Không áp dụng (p99 = 1.736 ms) so với hàng ngưỡng 500 ms (TPS giảm 48%, từ chối 50,5%).*
+
+#### Câu dẫn đề xuất
+
+**Nhận định này đúng một phần: ngưỡng 500 mili giây không phù hợp với MySQL, chứ không hẳn thuật toán vô tác dụng trên mọi hệ.**
+
+Ở mức tải đặt 2.200 yêu cầu mỗi giây, ngay khi chưa điều tiết thì độ trễ p99 tự nhiên của MySQL đã là 1.736 mili giây. Do đó ngưỡng 500 mili giây liên tục bị vượt; mỗi lần vượt bộ điều tiết lại cắt một nửa số giao dịch đồng thời nhưng chỉ hồi phục cộng 1 mỗi giây, khiến giới hạn rơi sâu, từ chối 50,5% yêu cầu và làm TPS giảm 48%.
+
+Khi nới ngưỡng lên 1.000 đến 2.000 mili giây, TPS phục hồi về gần mức chia slot (2.034 so với 2.041) chủ yếu vì bộ điều tiết ít can thiệp. Trong khi đó trên MongoDB ở 3.100 yêu cầu mỗi giây, cùng thuật toán này giảm rõ p99 từ 315 xuống 96 mili giây.
+
