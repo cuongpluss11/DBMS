@@ -180,15 +180,15 @@ Cách sửa là kiểm tra và trừ kho trong cùng một lệnh nguyên tử.
 
 **06:15–06:55 (40 giây)** · Mục 2.3.2
 
-*Dừng một nhịp ở ô "Ứng dụng dừng", rồi chỉ hàng cuối của bảng TiDB.*
+*Dừng một nhịp ở ô "Ứng dụng dừng", chỉ thanh cơ chế bảo vệ Idempotency rồi chỉ hàng cuối của bảng TiDB.*
 
 #### Câu dẫn đề xuất
 
 **Dù trừ kho đã đúng, vẫn có bẫy: cơ sở dữ liệu vừa chốt đơn thì ứng dụng dừng trước khi kịp báo khách.**
 
-Khách gửi lại yêu cầu. Để tránh đơn trùng, hệ thống gom trừ kho và ghi đơn trong một giao dịch, gắn mã yêu cầu duy nhất và tra cứu lại trước khi thử lại.
+Khách gửi lại cùng request_id. Để chống trùng đơn, nhóm áp dụng cơ chế idempotency gồm ba lớp: gom trừ kho và ghi đơn trong một giao dịch nguyên tử, gắn ràng buộc UNIQUE cho request_id, và tra cứu lại trước khi thử lại.
 
-Trên TiDB, qua 76 và 95 lần dừng sau khi ghi, không có đơn trùng nào. Khi bỏ bảo vệ ở đối chứng âm, hệ thống ghi thừa ngay 51 đơn và 56 thanh toán.
+Trên TiDB, qua 76 và 95 lần dừng sau khi ghi, không có đơn trùng nào. Khi tắt UNIQUE và kiểm tra lũy đẳng, hệ thống ghi thừa ngay 51 đơn và 56 thanh toán.
 
 ### Slide 12. Hiệu quả của kỹ thuật chia slot tồn kho
 
