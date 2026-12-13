@@ -907,7 +907,7 @@ flowchart TD
 
 1. **Vòng 1 (Hiểu khung lớn, ~30 phút):** Đọc Phần 1 (6 câu hỏi nghiên cứu), Bảng tổng hợp 2.5 (cơ chế phản ứng của 3 hệ), Phần 3.1–3.2 (5 tùy biến TPC-C và ngân sách AWS `24 vCPU / 60 GiB / 3 GiB cache / 3.000 IOPS`) và Phần 5.1–5.3 (ma trận đánh đổi và 3 nguyên tắc thực tiễn Mục 2.7.4).
 2. **Vòng 2 (Nắm vững cơ chế và 5 cụm thực nghiệm, ~60 phút):** Học Phần 4.1–4.5 theo đúng mạch *hiện tượng -> con số -> cơ chế nội bộ -> đánh đổi* và đọc Phần 8.3–8.4 để mở được đúng tệp mã nguồn khi hội đồng hỏi.
-3. **Vòng 3 (Luyện phản xạ phản biện và chạy thử demo, ~45 phút):** Đọc kỹ 4 câu phản biện chính thức ở Phần 7 (Nhóm 11, 18, 1, 19), lướt nhanh 20 câu ở Phần 6, rồi chạy nháp đúng 1 lần theo kịch bản tại [`docs/kich-ban-thuyet-trinh-va-demo.md`](kich-ban-thuyet-trinh-va-demo.md) (và tài liệu lệnh đầy đủ tại [`docs/demo.md`](demo.md)).
+3. **Vòng 3 (Luyện trình bày và phản biện, khoảng 45 phút).** Tập theo [kịch bản v9](Kich_ban_Nhom16_v9_13ph.md) cùng [slide v9](Nhom16_FlashSale_v9_13ph.pptx). Bấm giờ 13 phút đến hết slide 19. Sau đó dùng các slide 20–23 để luyện trả lời câu hỏi ở Phần 7 và xem thêm 20 câu ở Phần 6.
 
 ### 9.2. Danh mục tự kiểm tra trước khi bước vào phòng bảo vệ
 
@@ -915,7 +915,7 @@ flowchart TD
 - Phân biệt rành mạch 3 "bẫy số liệu": (1) `INV1` không âm nhưng vẫn bán vượt gấp `7,6×` ở `p0`; (2) TPS tổng tăng ở MongoDB 256 client và MySQL `NOWAIT` trong khi số đơn thành công giảm; (3) `p99` gộp toàn pha che khuất treo `57 s` của MySQL `mdl_freeze`.
 - Giải thích được bằng cơ chế vì sao `p0` lỗi trên MySQL/TiDB (`REPEATABLE READ` + current read) nhưng không lỗi trên MongoDB snapshot (`First-Updater-Wins`), vì sao chia slot gặp `11.600` deadlock/phút ở pha hậu hết hàng (dò vòng tròn trong `REPEATABLE READ`), và cách vá bằng khóa theo thứ tự tăng dần hoặc `READ COMMITTED` / `SKIP LOCKED`.
 - Chủ động nêu rõ 4 nhóm giới hạn (Mục 5.2): nhãn *sơ bộ* 1 VM Docker của Mục 2.6, `rf = 1` ở lượt chính TiDB, cách chia `16 + 2 + 6 vCPU` trên TiDB, và mô hình lỗi chỉ dừng ở sập ứng dụng chưa gồm failover nút DBMS.
-- Kiểm tra sẵn môi trường demo trên máy thuyết trình theo danh mục trong [`docs/kich-ban-thuyet-trinh-va-demo.md`](kich-ban-thuyet-trinh-va-demo.md).
+- Kiểm tra tệp trình chiếu và ghi chú trước khi tập. Các lệnh chạy thử trên Docker có trong [hướng dẫn demo](demo.md).
 
 ---
 

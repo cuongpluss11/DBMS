@@ -216,8 +216,8 @@ python scripts/verify_doc_numbers.py
 ## 6. Tài liệu tham chiếu bổ sung trong Repo
 
 - [`docs/tai-lieu-ky-thuat-bao-ve.md`](docs/tai-lieu-ky-thuat-bao-ve.md): Tài liệu kỹ thuật chuyên sâu, kiến trúc mã nguồn, lược đồ 3 DBMS và cẩm nang giải đáp phản biện bảo vệ.
-- [`docs/kich-ban-thuyet-trinh-va-demo.md`](docs/kich-ban-thuyet-trinh-va-demo.md): Kịch bản thuyết trình 12–15 phút (18 slide, bỏ các slide video, tập trung giải thích cơ chế & chứng minh thực nghiệm 2.2–2.5, thu gọn Mục 2.6 còn 1 slide + demo nhẹ).
-- [`docs/Nhom16_ThuyetTrinh_FlashSale_v2.pptx`](docs/Nhom16_ThuyetTrinh_FlashSale_v2.pptx): Bản slide PowerPoint 18 trang (cùng tông màu pastel Canva, biểu đồ chỉnh sửa trực tiếp, có sẵn Speaker Notes, sẵn sàng tải lên Canva hoặc trình chiếu).
+- [Kịch bản thuyết trình Flash-sale v9](docs/Kich_ban_Nhom16_v9_13ph.md) gồm lời dẫn, lời thoại và mốc tập nói cho bài trình bày 13 phút.
+- [Slide Flash-sale v9](docs/Nhom16_FlashSale_v9_13ph.pptx) gồm 19 slide chính và 4 slide phản biện, có ghi chú cho người trình bày.
 - [`docs/demo.md`](docs/demo.md): Lệnh chạy lại các kịch bản demo trên Docker.
 - [`infra/aws/README.md`](infra/aws/README.md): Cấu hình Terraform, TiUP topology và quy trình vận hành hạ tầng AWS nhiều máy ảo.
 - [`docs/assumptions.md`](docs/assumptions.md): Các quyết định thiết kế có chủ đích và khác biệt so với TPC-C chuẩn.

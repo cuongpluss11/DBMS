@@ -1,4 +1,4 @@
-# Flash-sale trên MySQL, MongoDB và TiDB · Kịch bản v8
+# Flash-sale trên MySQL, MongoDB và TiDB · Kịch bản v9
 
 **19 slide chính · 13 phút · 4 slide phản biện ngoài giờ trình bày**
 
@@ -8,11 +8,11 @@ Bắt đầu mỗi slide bằng câu in đậm ở mục **Câu dẫn đề xu�
 
 | Thời điểm | Vừa hoàn thành | Chuyển sang |
 | --- | --- | --- |
-| 01:40 | Bốn câu hỏi nghiên cứu | So sánh kiến trúc |
+| 01:50 | Bốn câu hỏi nghiên cứu | So sánh kiến trúc |
 | 04:30 | Ba luật tồn kho | Chẩn đoán nghẽn |
 | 06:55 | Kiểm chứng khi ứng dụng gặp sự cố | Chia slot và cấp mã theo lô |
-| 09:55 | Thêm máy TiKV | Đổi lược đồ |
-| 12:00 | Đóng góp và liên hệ thực tiễn | Tổng kết bốn câu hỏi |
+| 10:05 | Thêm TiKV và chi phí sao chép | Đổi lược đồ |
+| 12:15 | Đóng góp và liên hệ thực tiễn | Tổng kết bốn câu hỏi |
 | 12:50 | Tổng kết | Cảm ơn |
 | 13:00 | Kết thúc | Giữ màn hình ở slide 19 |
 
@@ -46,41 +46,45 @@ Từ bài toán mở bán và cách đo, phần thực nghiệm sẽ dẫn đế
 
 ### Slide 3. Bài toán Flash-sale lúc 0 giờ ngày 11/11
 
-**00:35–01:10 (35 giây)** · Mở đầu
+**00:35–01:20 (45 giây)** · Mở đầu
 
-*Chỉ vào hình 11/11, sau đó chuyển xuống hai khó khăn.*
+*Chỉ vào hình 11/11 rồi đi qua ba vấn đề. Dừng ở dòng cuối để giới thiệu ba hệ quản trị.*
 
 #### Câu dẫn đề xuất
 
-**Hãy hình dung thời điểm vừa sang 0 giờ ngày 11/11.**
+**Hãy hình dung thời điểm 0 giờ ngày 11/11.**
 
-Hàng nghìn người cùng bấm mua một mặt hàng giảm giá. Trong khi đó, số hàng trong kho có hạn.
+Hàng nghìn khách cùng bấm mua một món hàng có số lượng giới hạn.
 
-Có hai khó khăn. Khi nhiều người cùng mua, các giao dịch phải chờ nhau để trừ kho. Nếu khách đợi lâu rồi bấm lại, hệ thống phải nhận ra yêu cầu cũ để tránh tạo đơn trùng.
+Cửa hàng phải xử lý ba việc. Trước hết, nhiều đơn cùng trừ kho nên có thể phải chờ nhau. Tiếp theo, dù ứng dụng gặp sự cố, cửa hàng vẫn không được bán vượt kho hay tạo đơn trùng.
+
+Cuối cùng, cửa hàng vẫn phải nhận đơn khi thêm máy, tăng số bản sao hoặc đổi cấu trúc bảng.
+
+Ba hệ MySQL, MongoDB và TiDB xử lý những việc này theo các cách khác nhau.
 
 ### Slide 4. Mục tiêu và câu hỏi nghiên cứu
 
-**01:10–01:40 (30 giây)** · Phần 2, mục tiêu nghiên cứu
+**01:20–01:50 (30 giây)** · Phần 2, mục tiêu nghiên cứu
 
-*Giới thiệu bốn câu hỏi theo thứ tự. Ở phần tổng kết, quay lại đúng thứ tự này.*
+*Ở hai hàng cuối, tách việc mở rộng hệ thống khỏi việc đổi lược đồ.*
 
 #### Câu dẫn đề xuất
 
-**Từ tình huống mở bán này, đề tài đặt ra bốn câu hỏi.**
+**Ba vấn đề vừa nêu dẫn đến bốn câu hỏi nghiên cứu.**
 
-Vì sao hệ thống chậm khi khách cùng mua một món? Làm sao chốt thêm đơn mà vẫn đảm bảo tính đúng đắn?
+Vì sao hệ thống chậm khi khách cùng mua một món? Làm sao chốt thêm đơn mà vẫn trừ đúng hàng?
 
-Hai câu còn lại liên quan đến hiệu quả khi thêm máy và bản sao trên TiDB, cùng cách đổi lược đồ trong lúc bán.
+Riêng phần vận hành có hai câu hỏi. Thêm máy và bản sao ảnh hưởng thế nào đến tốc độ ghi? Khi đổi lược đồ, cách nào ít làm gián đoạn việc bán hàng nhất?
 
 ### Slide 5. So sánh kiến trúc MySQL, MongoDB và TiDB
 
-**01:40–02:15 (35 giây)** · Mục 1.5
+**01:50–02:20 (30 giây)** · Mục 1.5
 
 *Chỉ hàng cuối, đi lần lượt từ MySQL sang MongoDB và TiDB.*
 
 #### Câu dẫn đề xuất
 
-**Ba hệ quản trị trong đề tài xử lý việc ghi dữ liệu đồng thời theo những cách khác nhau.**
+**Ba hệ này khác nhau ở cách xử lý các giao dịch ghi đồng thời.**
 
 Ở hàng cuối, với MySQL, các giao dịch cùng sửa một dòng có thể phải chờ khóa.
 
@@ -88,7 +92,7 @@ Với MongoDB, xung đột ghi có thể khiến giao dịch phải chạy lại
 
 ### Slide 6. Thiết kế tải giao dịch tùy biến từ TPC-C
 
-**02:15–03:10 (55 giây)** · Mục 2.1.1
+**02:20–03:15 (55 giây)** · Mục 2.1.1
 
 *Đi theo sơ đồ phía trên rồi chỉ hai dòng của bảng. Có thể đọc “số lượng còn lại” và “bộ đếm mã đơn” thay cho tên cột.*
 
@@ -104,21 +108,21 @@ Ngay cả khi mua khác mặt hàng, các đơn trong cùng khu vực của mộ
 
 ### Slide 7. Hạ tầng thực nghiệm và quy trình đo
 
-**03:10–03:50 (40 giây)** · Mục 2.1.3 và 2.1.4
+**03:15–03:55 (40 giây)** · Mục 2.1.3 và 2.1.4
 
-*Chỉ máy tạo tải bên trái, rồi đến cụm TiDB và dòng thời gian đo.*
+*Chỉ vào tổng bộ nhớ đệm. Với TiDB, bộ nhớ đệm được chia đều cho ba máy TiKV.*
 
 #### Câu dẫn đề xuất
 
-**Kịch bản đã giống nhau. Bước tiếp theo là đưa ba hệ về cùng mức tài nguyên.**
+**Để so sánh công bằng, ba hệ có cùng tổng tài nguyên và cùng yêu cầu về độ bền dữ liệu.**
 
-Máy tạo tải chạy riêng trên AWS. Với TiDB, tổng tài nguyên chia cho máy xử lý truy vấn, máy điều phối và các máy lưu trữ.
+Máy tạo tải chạy riêng. Mỗi hệ có tổng cộng 3 GiB bộ nhớ đệm và phải ghi nhật ký xuống đĩa trước khi báo thành công.
 
-Sau khi khôi phục dữ liệu, mỗi lượt chạy khởi động 30 giây rồi đo 60 giây. TPS là số giao dịch thành công mỗi giây. Số đơn mua thành công được đếm riêng.
+Sau khi khôi phục dữ liệu, mỗi lượt khởi động 30 giây rồi đo 60 giây. TPS tính mọi giao dịch thành công trong một giây. Số đơn mua được đếm riêng.
 
 ### Slide 8. Ba luật tồn kho kiểm định tính đúng đắn
 
-**03:50–04:30 (40 giây)** · Mục 2.1.2 và 2.7.3
+**03:55–04:30 (35 giây)** · Mục 2.1.2 và 2.7.3
 
 *Đếm lần lượt ba luật. Sau đó chỉ số lượt không đạt ở góc trái.*
 
@@ -132,23 +136,23 @@ Trong 839 lượt trên AWS, cả 14 lượt vi phạm đều dùng cách đọc
 
 ### Slide 9. Chẩn đoán nghẽn khi cùng mua một mặt hàng
 
-**04:30–05:25 (55 giây)** · Mục 2.2
+**04:30–05:30 (60 giây)** · Mục 2.2
 
-*So cụm cột đầu với cụm cuối. Dừng ở ô màu xanh bên phải để người nghe nhìn thấy mức giảm số đơn.*
+*So hai đầu biểu đồ, chỉ từng cột cơ chế bên dưới và kết thúc ở ô số đơn giảm trong bảng.*
 
 #### Câu dẫn đề xuất
 
-**Trở lại câu hỏi đầu tiên. Khi mọi người cùng mua một món, giao dịch phải chờ ở đâu?**
+**Trở lại câu hỏi đầu tiên. Khi mọi người cùng mua một món, hệ thống chậm ở đâu?**
 
-Biểu đồ bên trái cho thấy cả ba hệ đều chậm đi khi chuyển từ mua đều sang cùng mua một món. Trên MySQL, thời gian chờ khóa dòng chiếm tới 97% tổng thời gian của máy khách.
+Ở biểu đồ bên trái, cả ba hệ đều giảm tốc độ. Nhưng cách chúng xử lý tranh chấp lại khác nhau.
 
-Bảng bên phải cho thấy một kết quả dễ gây nhầm. Khi tăng từ 64 lên 256 khách trên MongoDB, TPS tăng nhưng số đơn mua thành công lại giảm 7,9%.
+Trên MySQL, máy khách dành 97% thời gian để chờ khóa dòng. MongoDB gặp xung đột ghi nên nhiều giao dịch phải chạy lại. TiDB dùng khóa bi quan. Việc giao dịch chờ ở một vùng dữ liệu là giả thuyết, chưa đo trực tiếp.
 
-TPS tính cả thanh toán. Vì thế, muốn biết cửa hàng bán được nhiều hơn hay không, cần xem thêm cột số đơn.
+Bảng bên phải cho thấy trên MongoDB, khi tăng từ 64 lên 256 khách, TPS tăng nhưng số đơn lại giảm 7,9%. Lý do là TPS còn tính cả thanh toán.
 
 ### Slide 10. Đọc rồi ghi đè và nguy cơ mất cập nhật
 
-**05:25–06:15 (50 giây)** · Mục 2.3.1
+**05:30–06:15 (45 giây)** · Mục 2.3.1
 
 *Chỉ sơ đồ trước, rồi nhìn cột tồn cuối và cột vượt tồn.*
 
@@ -192,71 +196,73 @@ Khách A và khách B chọn hai slot khác nhau nên có thể mua cùng lúc. 
 
 Biểu đồ bên trái là kết quả khi còn nhiều hàng. Với 27 slot và cấp mã theo lô, số đơn thành công gấp 6,4 đến 8,5 lần so với cách lưu trên một dòng.
 
-### Slide 13. Cấp mã đơn theo lô và các kỹ thuật giảm nghẽn
+### Slide 13. Cấp mã theo lô và điều tiết giao dịch
 
 **07:50–09:00 (70 giây)** · Mục 2.4.2 đến 2.4.4 và 2.3.3
 
-*Dành nửa đầu cho bảng cấp mã. Ở bảng dưới, mỗi hàng chỉ cần một nhận xét.*
+*Đọc kết quả cùng mua một món trước khi chuyển sang tải lệch. p99 là mốc thời gian mà 99% yêu cầu đã hoàn thành.*
 
 #### Câu dẫn đề xuất
 
-**Khi đã có thể trừ kho song song, các đơn vẫn phải dùng chung bộ đếm mã.**
+**Khi đã chia nhỏ tồn kho, bộ đếm mã đơn vẫn có thể khiến giao dịch phải chờ.**
 
-Để bớt số lần cập nhật bộ đếm, ứng dụng lấy trước một lô 50 mã rồi dùng dần.
+Ứng dụng có thể lấy trước 50 mã rồi dùng dần. Nhìn bảng trên, khi chỉ có 1 slot trên MySQL, cách này không giúp tăng tốc.
 
-Ở bảng trên, khi chỉ có 1 slot, cấp mã theo lô còn làm tốc độ giảm nhẹ. Các giao dịch vẫn chờ nhau để trừ kho. Khi đã chia thành 9 slot, cấp mã theo lô giúp TPS tăng thêm 22,8%.
+Với 9 slot, cấp mã theo lô giúp cả ba hệ xử lý nhanh hơn. MongoDB tăng 51% khi cùng mua một món. Riêng mức tăng 150% của TiDB đến từ kịch bản mua lệch.
 
-Bảng dưới là các phép thử riêng. Trên MySQL, ngưỡng điều tiết quá thấp khiến nhiều yêu cầu bị từ chối. Gom các lệnh vào thủ tục lưu sẵn giúp chốt được nhiều đơn hơn.
+Bảng dưới cho thấy điều tiết cũng tùy từng hệ. Trên MongoDB, độ trễ p99 giảm từ 327 xuống 67 mili giây. Trên MySQL, ngưỡng quá thấp lại khiến nhiều yêu cầu bị từ chối.
 
-Cấu hình MongoDB nhúng chạy nhanh hơn nhưng cũng bỏ giao dịch nhiều tài liệu. Nếu ứng dụng dừng giữa chừng, kho có thể đã giảm mà đơn chưa được ghi.
+Thủ tục lưu sẵn giúp MySQL chốt thêm đơn. Còn MongoDB nhúng chạy nhanh hơn, nhưng bỏ giao dịch nhiều tài liệu có thể làm lệch kho khi gặp sự cố.
 
-### Slide 14. Số nút TiKV và thiết kế tồn kho
+### Slide 14. Mở rộng TiKV và chi phí sao chép trên TiDB
 
-**09:00–09:55 (55 giây)** · Mục 2.5.1
+**09:00–10:05 (65 giây)** · Mục 2.5.1 và 2.5.3
 
-*So hai cặp cột bên trái, rồi hai cặp bên phải. Tránh so hai đầu biểu đồ để kết luận riêng về thêm máy.*
+*So từng cặp cột cùng cách lưu tồn. Chỉ vào phần sao chép ở dưới bên phải khi nói hai câu cuối.*
 
 #### Câu dẫn đề xuất
 
-**Vừa rồi là thay đổi cách lưu dữ liệu. Bây giờ hãy xem tác dụng của việc thêm máy cho TiDB.**
+**Trên TiDB, thêm máy lưu trữ và thêm bản sao là hai thay đổi khác nhau.**
 
-Mỗi màu trên biểu đồ là một lần dựng cụm. Hai cặp cột bên trái vẫn dùng một dòng tồn kho. Khi tăng từ 1 lên 3 máy TiKV, tốc độ chỉ tăng nhẹ.
+Mỗi màu trong biểu đồ là một lần dựng cụm. Hai cặp cột bên trái cho thấy khi các đơn vẫn tranh một dòng tồn kho, thêm máy chỉ giúp tăng tốc nhẹ.
 
-Ở hai cặp cột bên phải, cả hai cấu hình đều dùng 27 slot. Lúc này thêm máy giúp TPS đạt từ 2,51 đến 2,64 lần mức ban đầu.
+Ở hai cặp cột bên phải, cả hai cấu hình đều dùng 27 slot. Khi tải ghi đã phân tán, tăng từ 1 lên 3 máy giúp TPS đạt từ 2,51 đến 2,64 lần mức ban đầu.
 
-Nếu so cặp đầu với cặp cuối, mức tăng lớn hơn vì đã thay đổi cả số máy và cách lưu tồn.
+Trong phép thử riêng, tăng từ 1 lên 3 bản sao làm TPS giảm 25 đến 47%. Mỗi máy TiKV chỉ có 2 CPU ảo và phải xử lý thêm việc đồng bộ bản sao.
 
 ### Slide 15. Đổi lược đồ khi đang bán hàng
 
-**09:55–10:40 (45 giây)** · Mục 2.6
+**10:05–11:00 (55 giây)** · Mục 2.6
 
-*Đọc theo thứ tự các hàng và kết thúc bằng quy trình phía dưới.*
+*Chỉ hai thanh 57 và 2 giây trên biểu đồ. Sau đó chuyển sang bảng ba chiến lược và quy trình bên dưới.*
 
 #### Câu dẫn đề xuất
 
-**Câu hỏi cuối cùng liên quan đến việc đổi lược đồ trong lúc bán hàng.**
+**Cửa hàng muốn thêm thông tin giảm giá cho đơn cũ trong khi khách vẫn đặt hàng.**
 
-Ví dụ ở đây là bổ sung thông tin giảm giá. Có thể cập nhật liên tục đến khi xong, chia thành từng lô có khoảng nghỉ, hoặc chờ lúc khách mở đơn cũ mới cập nhật.
+Trên MySQL, một giao dịch đọc giữ mở 60 giây khiến lệnh thêm cột làm hệ thống ngừng xử lý trong 57 giây. Giới hạn chờ khóa ở 3 giây rồi thử lại giúp rút khoảng dừng còn 2 giây.
 
-Trong phép thử này, chuyển theo lô giữ được tốc độ cao nhất. Quy trình phía dưới bắt đầu bằng giới hạn chờ khóa, rồi thêm cột, chuyển từng lô và đối soát.
+Sau khi thêm cột, có ba cách cập nhật đơn cũ. Cập nhật liên tục làm tốc độ giảm mạnh. Chờ đến khi khách mở đơn mới cập nhật thì lần đọc đó chậm hơn.
+
+Trong phép thử này, cập nhật từng lô 1.000 dòng giữ được tốc độ cao nhất. Cuối cùng cần đối soát dữ liệu.
 
 ### Slide 16. Khuyến nghị triển khai và giới hạn nghiên cứu
 
-**10:40–11:20 (40 giây)** · Mục 2.5.2, 2.5.3 và 2.7.2 đến 2.7.3
+**11:00–11:35 (35 giây)** · Mục 2.5.2, 2.5.3 và 2.7.2 đến 2.7.3
 
 *Chỉ dãy số ở hàng giữa, ngừng một nhịp để người nghe tự cộng.*
 
 #### Câu dẫn đề xuất
 
-**Trước khi áp dụng các kết quả này, cần chú ý đến lượng hàng còn trong kho.**
+**Khuyến nghị còn phụ thuộc vào lượng hàng còn lại.**
 
-Khi còn nhiều hàng, chia slot và cấp mã theo lô giúp chốt thêm đơn. Nhưng ở hàng giữa, các slot chỉ còn 2, 1 và 1 chiếc. Tổng còn 4, khách mua 3 vẫn bị từ chối vì từng slot đều thiếu.
+Khi còn nhiều hàng, chia slot và cấp mã theo lô giúp chốt thêm đơn. Nhưng nếu các slot còn 2, 1 và 1 chiếc, khách mua 3 vẫn bị từ chối dù tổng còn 4.
 
-Vì vậy cần đếm cả số lần từ chối nhầm. Với đơn lấy từ nhiều kho, chi phí liên vùng vẫn chưa được tách riêng.
+Cần đếm cả những lần từ chối nhầm. Với đơn nhiều kho, chi phí liên vùng vẫn chưa được tách riêng.
 
 ### Slide 17. Đóng góp và liên hệ thực tiễn
 
-**11:20–12:00 (40 giây)** · Mục 2.7.4 và Kết luận
+**11:35–12:15 (40 giây)** · Mục 2.7.4 và Kết luận
 
 *Nêu đóng góp trước, sau đó đi lần lượt qua ba ví dụ.*
 
@@ -272,7 +278,7 @@ Các phép đo ở đây chạy trên hệ thống thử nghiệm riêng.
 
 ### Slide 18. Tổng hợp kết quả theo câu hỏi nghiên cứu
 
-**12:00–12:50 (50 giây)** · Mục 2.7.1
+**12:15–12:50 (35 giây)** · Mục 2.7.1
 
 *Chỉ lần lượt bốn hàng. Nói câu trả lời, không cần đọc lại từng câu hỏi hay toàn bộ số liệu.*
 
@@ -280,13 +286,13 @@ Các phép đo ở đây chạy trên hệ thống thử nghiệm riêng.
 
 **Xin trở lại bốn câu hỏi ở đầu bài.**
 
-Một, các giao dịch cùng sửa một dòng tồn kho nên phải chờ nhau.
+Một, các đơn cùng trừ kho có thể phải chờ nhau.
 
-Hai, khi còn nhiều hàng, chia slot và cấp mã theo lô giúp chốt thêm đơn. Cần kiểm tra và trừ kho cùng lúc, đồng thời dùng mã yêu cầu để tránh trùng đơn.
+Hai, chia tồn và cấp mã theo lô giúp chốt thêm đơn khi hàng còn nhiều.
 
-Ba, thêm máy có lợi hơn khi tải ghi phân tán, còn tăng số bản sao làm giảm tốc độ ghi.
+Ba, thêm máy có lợi khi tải ghi phân tán. Thêm bản sao lại tốn chi phí đồng bộ.
 
-Bốn, chuyển đơn cũ theo lô giữ được tốc độ cao nhất trong phép thử này.
+Bốn, chuyển đơn cũ theo lô giữ tốc độ cao nhất trong phép thử này.
 
 ### Slide 19. Cảm ơn cô và các bạn!
 
