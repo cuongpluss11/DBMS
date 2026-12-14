@@ -48,21 +48,21 @@ Từ bài toán mở bán và phép đo công bằng, nhóm chẩn đoán nghẽ
 
 **00:35–01:20 (45 giây)** · Mở đầu
 
-*Chỉ hình 11/11, đi lần lượt qua ba vấn đề rồi dừng ở thanh đáy giới thiệu ba hệ.*
+*Chỉ hình 11/11, đi lần lượt qua ba vấn đề thực tế rồi dừng ở thanh đáy giới thiệu ba hệ.*
 
 #### Câu dẫn đề xuất
 
-**Hãy hình dung khoảnh khắc 0 giờ ngày 11/11: hàng nghìn người cùng bấm mua một món hàng giới hạn.**
+**Hãy hình dung 0 giờ ngày 11/11: hàng nghìn người cùng bấm mua một món hàng giới hạn.**
 
-Tầng cơ sở dữ liệu lập tức đối mặt ba bài toán sống còn.
+Hệ thống lập tức gặp ba nỗi đau rất thật.
 
-Một là nghẽn ghi: trăm người chen sửa một dòng tồn kho nên phải chờ khóa hoặc thử lại.
+Một là nghẽn cổ chai: trăm giao dịch tranh sửa một dòng tồn kho khiến tốc độ sập mạnh, độ trễ tăng vọt.
 
-Hai là đúng đắn: không bán vượt kho, không tạo đơn trùng kể cả khi ứng dụng dừng giữa chừng.
+Hai là bán vượt kho và trùng đơn: kho còn 10 cái nhưng bán 12, hoặc ứng dụng dừng đúng lúc DB vừa chốt đơn khiến khách bấm lại thành hai đơn trùng.
 
-Ba là vận hành: thêm máy, tăng bản sao hay đổi cấu trúc bảng lúc đang bán tác động ra sao?
+Ba là vận hành: thêm server có nhanh hơn không, bật bản sao tốn bao nhiêu, thêm cột bảng ba triệu dòng sao cho không treo web?
 
-Nhóm đặt ba trường phái MySQL, MongoDB và TiDB lên cùng bàn cân.
+Nhóm đặt MySQL, MongoDB và TiDB lên cùng bàn cân.
 
 ### Slide 4. Mục tiêu và câu hỏi nghiên cứu
 
@@ -230,33 +230,33 @@ MongoDB nhúng nhanh gấp gần 10 lần nhưng bỏ giao dịch nhiều tài l
 
 **09:00–10:05 (65 giây)** · Mục 2.5.1 và 2.5.3
 
-*So hai cặp cột trái, rồi hai cặp cột phải; 15 giây cuối chỉ khung sao chép góc phải dưới.*
+*So hai cặp cột trái, rồi hai cặp cột phải; chỉ rõ khác biệt giữa bảng phải (chỉ thêm máy) và dòng xanh trái (gộp cả 2 bước); 15 giây cuối chỉ khung sao chép góc phải dưới.*
 
 #### Câu dẫn đề xuất
 
 **Sang câu hỏi ba về TiDB: thêm máy lưu trữ TiKV và thêm bản sao chịu lỗi tác động thế nào?**
 
-Trong TiDB, một dòng tồn kho nằm gọn trong một Region trên duy nhất một máy TiKV. Vì thế ở hai cặp cột trái, nếu giữ một dòng tồn, tăng từ một lên ba TiKV chỉ nhích nhẹ 1,22 đến 1,29 lần.
+Trong TiDB, một dòng tồn kho nằm gọn trong một Region trên một máy TiKV. Nên ở bảng bên phải khi giữ nguyên cách lưu: chỉ thêm từ một lên ba TiKV với một dòng tồn chỉ nhích 1,22 đến 1,29 lần; nhưng khi cùng dùng 27 slot rải đều 136 Region, thêm máy tăng 2,51 đến 2,64 lần.
 
-Sang hai cặp cột phải: khi đã chia 27 slot để rải 136 Region đều lên ba máy, thêm máy mới phát huy tác dụng, đẩy TPS tăng 2,51 đến 2,64 lần. Còn mức 3,44 đến 3,80 lần là hiệu ứng gộp cả chia slot lẫn thêm máy.
+Còn con số 3,44 đến 3,80 lần ở góc trái dưới là hiệu ứng gộp cả hai bước từ một máy một dòng lên ba máy 27 slot.
 
-Ở góc phải dưới, tăng từ một lên ba bản sao làm TPS giảm 25 đến 47% ở tải ghi phân tán, do mỗi TiKV chỉ có 2 vCPU phải gánh thêm đồng bộ nhật ký Raft.
+Ở góc phải dưới, tăng từ một lên ba bản sao làm TPS giảm 25 đến 47% ở tải ghi phân tán, do mỗi TiKV chỉ có 2 vCPU phải gánh thêm đồng bộ Raft.
 
 ### Slide 15. Đổi lược đồ khi đang bán hàng
 
 **10:05–11:00 (55 giây)** · Mục 2.6
 
-*Chỉ thanh đỏ 57 giây và thanh xanh 2 giây trên biểu đồ, rồi lướt bảng ba chiến lược và quy trình ở đáy.*
+*Chỉ biểu đồ so sánh ba hệ khi có giao dịch đọc dài 60 giây, rồi lướt bảng ba chiến lược và quy trình ở đáy.*
 
 #### Câu dẫn đề xuất
 
-**Câu hỏi cuối: đang mở bán mà thêm cột giảm giá cho gần ba triệu dòng đơn cũ thì làm sao không treo web?**
+**Câu hỏi cuối: đang mở bán mà thêm cột giảm giá cho gần ba triệu dòng đơn cũ trên ba hệ thì làm sao ít chặn nhất?**
 
-Trên MySQL có bẫy khóa siêu dữ liệu: chỉ một giao dịch đọc mở 60 giây là lệnh thêm cột chặn dây chuyền mọi đơn mới, đóng băng 57 giây như thanh đỏ. Đặt giới hạn chờ khóa 3 giây rồi thử lại rút thời gian dừng còn 2 giây.
+Khi có một giao dịch đọc mở 60 giây: TiDB dùng Online DDL nên không đóng băng; MongoDB cũng không treo nhưng giảm TPS do phải giữ snapshot dài; còn MySQL bị kẹt khóa siêu dữ liệu treo cứng 57 giây — đặt giới hạn chờ 3 giây rồi thử lại rút còn 2 giây.
 
-Với cập nhật đơn cũ trên Docker: chạy liên tục làm MySQL giảm 53% TPS, p99 vọt 22,2 giây; chờ khách đọc mới sửa làm chậm lần đọc đầu.
+Sang cập nhật đơn cũ trên Docker: chạy liên tục làm MySQL giảm 53%, TiDB giảm 42% TPS; chờ khách đọc mới sửa lại chậm lần đọc đầu.
 
-Cập nhật lô 1.000 dòng, nghỉ 20 mili giây giữ TPS cao nhất, giảm đỉnh p99 25,5 lần, cuối cùng đối soát dữ liệu.
+Cập nhật lô 1.000 dòng, nghỉ 20 mili giây giữ TPS cao nhất cả ba hệ và giảm 25,5 lần đỉnh p99 trên MySQL, cuối cùng đối soát dữ liệu.
 
 ### Slide 16. Khuyến nghị triển khai và giới hạn nghiên cứu
 
@@ -298,13 +298,13 @@ Các số đo chạy trên hạ tầng thử nghiệm riêng.
 
 **Xin chốt lại bốn câu hỏi đầu bài.**
 
-Một, nghẽn do tranh ghi một dòng tồn: MySQL chờ khóa, MongoDB bão xung đột, TiDB dồn Region nóng.
+Một, nghẽn do tranh ghi một dòng: MySQL chờ khóa, MongoDB bão xung đột, TiDB dồn Region nóng.
 
-Hai, chia slot kèm cấp mã lô tăng 6,4 đến 8,5 lần đơn; đúng kho nhờ trừ nguyên tử và mã duy nhất.
+Hai, chia slot kèm cấp mã lô tăng 6,4 đến 8,5 lần đơn; đúng kho nhờ trừ nguyên tử và request_id.
 
-Ba, với TiDB hãy phân tán dữ liệu trước khi thêm máy, tính chi phí 25 đến 47% của ba bản sao.
+Ba, trên TiDB cần phân tán dữ liệu trước khi thêm máy, tính chi phí 25 đến 47% của ba bản sao.
 
-Bốn, đổi lược đồ nên giới hạn chờ khóa rồi chuyển theo lô 1.000 dòng.
+Bốn, đổi lược đồ khi bán: TiDB không treo, MySQL giới hạn chờ khóa, rồi chuyển lô 1.000 dòng.
 
 ### Slide 19. Cảm ơn cô và các bạn!
 
