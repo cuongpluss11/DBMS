@@ -907,7 +907,7 @@ flowchart TD
 
 1. **Vòng 1 (Hiểu khung lớn, ~30 phút):** Đọc Phần 1 (6 câu hỏi nghiên cứu), Bảng tổng hợp 2.5 (cơ chế phản ứng của 3 hệ), Phần 3.1–3.2 (5 tùy biến TPC-C và ngân sách AWS `24 vCPU / 60 GiB / 3 GiB cache / 3.000 IOPS`) và Phần 5.1–5.3 (ma trận đánh đổi và 3 nguyên tắc thực tiễn Mục 2.7.4).
 2. **Vòng 2 (Nắm vững cơ chế và 5 cụm thực nghiệm, ~60 phút):** Học Phần 4.1–4.5 theo đúng mạch *hiện tượng -> con số -> cơ chế nội bộ -> đánh đổi* và đọc Phần 8.3–8.4 để mở được đúng tệp mã nguồn khi hội đồng hỏi.
-3. **Vòng 3 (Luyện trình bày và phản biện, khoảng 45 phút).** Tập theo [kịch bản v9](Kich_ban_Nhom16_v9_13ph.md) cùng [slide v9](Nhom16_FlashSale_v9_13ph.pptx). Bấm giờ 13 phút đến hết slide 19. Sau đó dùng các slide 20–23 để luyện trả lời câu hỏi ở Phần 7 và xem thêm 20 câu ở Phần 6.
+3. **Vòng 3 (Luyện trình bày và phản biện, khoảng 45 phút).** Tập theo [kịch bản v9](Kich_ban_Nhom16_v9_13ph.md) cùng [slide v9](Nhom16_FlashSale_v9_13ph.pptx). Bấm giờ 13 phút đến hết slide 21. Sau đó dùng các slide 22–27 để luyện trả lời câu hỏi ở Phần 7 và xem thêm 20 câu ở Phần 6.
 
 ### 9.2. Danh mục tự kiểm tra trước khi bước vào phòng bảo vệ
 

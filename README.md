@@ -217,7 +217,7 @@ python scripts/verify_doc_numbers.py
 
 - [`docs/tai-lieu-ky-thuat-bao-ve.md`](docs/tai-lieu-ky-thuat-bao-ve.md): Tài liệu kỹ thuật chuyên sâu, kiến trúc mã nguồn, lược đồ 3 DBMS và cẩm nang giải đáp phản biện bảo vệ.
 - [Kịch bản thuyết trình Flash-sale v9](docs/Kich_ban_Nhom16_v9_13ph.md) gồm lời dẫn, lời thoại và mốc tập nói cho bài trình bày 13 phút.
-- [Slide Flash-sale v9](docs/Nhom16_FlashSale_v9_13ph.pptx) gồm 19 slide chính và 4 slide phản biện, có ghi chú cho người trình bày.
+- [Slide Flash-sale v9](docs/Nhom16_FlashSale_v9_13ph.pptx) gồm 21 slide chính và 6 slide phản biện, có ghi chú cho người trình bày.
 - [`docs/demo.md`](docs/demo.md): Lệnh chạy lại các kịch bản demo trên Docker.
 - [`infra/aws/README.md`](infra/aws/README.md): Cấu hình Terraform, TiUP topology và quy trình vận hành hạ tầng AWS nhiều máy ảo.
 - [`docs/assumptions.md`](docs/assumptions.md): Các quyết định thiết kế có chủ đích và khác biệt so với TPC-C chuẩn.

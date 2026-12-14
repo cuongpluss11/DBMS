@@ -1,6 +1,6 @@
 # Flash-sale trên MySQL, MongoDB và TiDB · Kịch bản v9
 
-**19 slide chính · 13 phút · 1 người trình bày · 6 slide phản biện ngoài giờ trình bày**
+**21 slide chính · 13 phút · 1 người trình bày · 6 slide phản biện ngoài giờ trình bày**
 
 Bắt đầu mỗi slide bằng câu in đậm ở mục **Câu dẫn đề xuất**, sau đó nói tiếp các đoạn bên dưới. Câu dẫn đã nằm trong thời lượng của từng slide. Chữ nghiêng là gợi ý thao tác khi trình bày. Tên mục báo cáo dùng để tra cứu khi tập.
 
@@ -10,11 +10,12 @@ Bắt đầu mỗi slide bằng câu in đậm ở mục **Câu dẫn đề xu�
 | --- | --- | --- |
 | 01:50 | Bốn câu hỏi nghiên cứu | So sánh kiến trúc |
 | 04:30 | Ba luật tồn kho | Chẩn đoán nghẽn |
-| 06:55 | Kiểm chứng khi ứng dụng gặp sự cố | Chia slot và cấp mã theo lô |
-| 10:05 | Mở rộng TiKV và chi phí sao chép | Đổi lược đồ |
+| 06:55 | Kiểm chứng khi ứng dụng gặp sự cố | Chia slot, cấp mã lô và phép thử riêng |
+| 09:10 | Phép thử đặc thù từng DBMS và điều tiết | Mở rộng TiKV và đánh đổi 1–3 bản sao |
+| 10:20 | Đánh đổi 1–3 bản sao trên TiDB | Đổi lược đồ |
 | 12:15 | Đóng góp và liên hệ thực tiễn | Tổng kết bốn câu hỏi |
 | 12:50 | Tổng kết | Cảm ơn |
-| 13:00 | Kết thúc | Giữ màn hình ở slide 19 |
+| 13:00 | Kết thúc | Giữ màn hình ở slide 21 |
 
 Nếu đến phần tổng kết muộn, chỉ cần nói câu chốt ngắn ở từng hàng. Không cần đọc lại câu hỏi hay toàn bộ khoảng số liệu đã giải thích trước đó.
 
@@ -68,7 +69,7 @@ Nhóm đặt MySQL, MongoDB và TiDB lên cùng bàn cân.
 
 **01:20–01:50 (30 giây)** · Phần 2, mục tiêu nghiên cứu
 
-*Chỉ lần lượt bốn khung câu hỏi theo đúng thứ tự sẽ tổng kết ở Slide 18.*
+*Chỉ lần lượt bốn khung câu hỏi theo đúng thứ tự sẽ tổng kết ở Slide 20.*
 
 #### Câu dẫn đề xuất
 
@@ -206,45 +207,73 @@ Khách A trừ ở slot 1, khách B trừ ở slot 2 song song không chặn nha
 
 Kết quả bên trái ở 64 khách cùng mua một món: khi còn nhiều hàng, 27 slot kèm cấp mã lô giúp TPS tăng 5,9 đến 8,5 lần và đơn thành công gấp 6,4 đến 8,5 lần, vẫn đúng cả ba luật.
 
-### Slide 13. Cấp mã theo lô và điều tiết giao dịch
+### Slide 13. Cấp mã đơn theo lô và dịch chuyển nút thắt
 
-**07:50–09:00 (70 giây)** · Mục 2.4.2 đến 2.4.4 và 2.3.3
+**07:50–08:25 (35 giây)** · Mục 2.4.2
 
-*Dành 35 giây đầu cho bảng cấp mã theo lô (dịch chuyển nút thắt), 35 giây sau đi nhanh ba hàng bảng dưới.*
+*Chỉ sơ đồ 3 bước ở trên, đối chiếu cột 1 slot (MySQL/TiDB −7%) với hai cột 9 slot rồi chốt con số +150% trên TiDB.*
 
 #### Câu dẫn đề xuất
 
 **Khi chia nhỏ tồn kho, một nút cổ chai thứ hai lập tức lộ ra: bộ đếm mã đơn dùng chung.**
 
-Ứng dụng xin trước lô 50 mã rồi tự cấp dần. Bảng trên: ở 1 slot trên MySQL, cấp lô chưa giúp vì vẫn kẹt tồn kho. Nhưng ở 9 slot, cả ba hệ đều bứt phá: MySQL tăng 23%, MongoDB 51%, TiDB 34% — và tới 150% khi mua lệch.
+Thay vì mọi đơn tranh khóa dòng `district` để cộng từng mã, mỗi tiến trình xin trước lô 50 mã rồi tự cấp dần — chấp nhận có khoảng trống khi giao dịch hủy nhưng không bao giờ trùng.
 
-Bảng dưới là ba kỹ thuật khác kèm đánh đổi.
+Bảng số liệu minh họa rõ nguyên lý dịch chuyển nút thắt: ở 1 slot, cấp lô gần như không giúp MySQL và TiDB (−7%) vì vẫn kẹt dòng tồn kho. Nhưng khi đã chia 9 slot, cấp lô tăng TPS 1,2 đến 2,5 lần trên cả ba hệ — nổi bật nhất là TiDB mua lệch Zipf tăng 150%, từ 912 lên 2.276 TPS.
 
-Điều tiết thích ứng cho kết quả ngược nhau: MongoDB cắt p99 từ 327 xuống 67 mili giây; còn MySQL đặt ngưỡng 500 mili giây thấp hơn độ trễ tự nhiên nên từ chối sớm, giảm 48% TPS.
+### Slide 14. Phép thử đặc thù từng DBMS và điều tiết giao dịch
 
-Thủ tục lưu sẵn giúp MySQL bớt vòng mạng lúc giữ khóa, tăng 69% đơn.
+**08:25–09:10 (45 giây)** · Mục 2.4.4, 2.3.3 và 2.4.3
 
-MongoDB nhúng nhanh gấp gần 10 lần nhưng bỏ giao dịch nhiều tài liệu, chết giữa chừng sẽ lệch sổ kho.
-
-### Slide 14. Mở rộng TiKV và chi phí sao chép trên TiDB
-
-**09:00–10:05 (65 giây)** · Mục 2.5.1 và 2.5.3
-
-*So hai cặp cột trái, rồi hai cặp cột phải; chỉ rõ khác biệt giữa bảng phải (chỉ thêm máy) và dòng xanh trái (gộp cả 2 bước); 15 giây cuối chỉ khung sao chép góc phải dưới.*
+*Đi qua ba thẻ MySQL, MongoDB, TiDB ở trên rồi chốt nhanh dải điều tiết thích ứng ở dưới.*
 
 #### Câu dẫn đề xuất
 
-**Sang câu hỏi ba về TiDB: thêm máy lưu trữ TiKV và thêm bản sao chịu lỗi tác động thế nào?**
+**Ngoài chia slot và cấp mã lô, mỗi DBMS còn có cơ chế tối ưu đặc thù — nhưng tốc độ cao luôn đi kèm bẫy TPS ảo hoặc đánh đổi tính đúng đắn.**
 
-Trong TiDB, một dòng tồn kho nằm gọn trong một Region trên một máy TiKV. Nên ở bảng bên phải khi giữ nguyên cách lưu: chỉ thêm từ một lên ba TiKV với một dòng tồn chỉ nhích 1,22 đến 1,29 lần; nhưng khi cùng dùng 27 slot rải đều 136 Region, thêm máy tăng 2,51 đến 2,64 lần.
+Trên MySQL ở 128 khách: thủ tục lưu sẵn giúp tăng 69% cả TPS lẫn đơn đặt nhờ rút ngắn vòng mạng lúc giữ khóa. Ngược lại, NOWAIT tăng TPS tới 72% nhưng là bẫy TPS ảo: 65% đơn mua bị hủy tức thì, đơn thành công giảm 10%, TPS tăng chỉ nhờ thanh toán.
 
-Còn con số 3,44 đến 3,80 lần ở góc trái dưới là hiệu ứng gộp cả hai bước từ một máy một dòng lên ba máy 27 slot.
+Trên MongoDB, mô hình nhúng tăng TPS gấp 9,9 lần và p99 còn 30 mili giây, nhưng bỏ giao dịch đa tài liệu khiến ứng dụng chết giữa chừng gây lệch sổ kho.
 
-Ở góc phải dưới, tăng từ một lên ba bản sao làm TPS giảm 25 đến 47% ở tải ghi phân tán, do mỗi TiKV chỉ có 2 vCPU phải gánh thêm đồng bộ Raft.
+Trên TiDB, khóa lạc quan sụp đổ hoàn toàn dưới tranh chấp cao: tụt từ 250 xuống 22 TPS, chỉ chốt được 63 đơn trong 60 giây.
 
-### Slide 15. Đổi lược đồ khi đang bán hàng
+Cuối cùng, điều tiết thích ứng ở tải vòng mở giúp MongoDB cắt p99 từ 327 xuống 67 mili giây; còn MySQL đặt ngưỡng 500 mili giây thấp hơn độ trễ tự nhiên nên từ chối sớm làm giảm 48% TPS — khi nới lên 1.000 đến 2.000 mili giây thì phục hồi ngang chia slot.
 
-**10:05–11:00 (55 giây)** · Mục 2.6
+### Slide 15. Mở rộng TiKV và thiết kế lưu trữ trên TiDB
+
+**09:10–09:45 (35 giây)** · Mục 2.5.1
+
+*So hai cặp cột trái và hai cặp cột phải trên biểu đồ; đối chiếu bảng phân tách 2 đòn bẩy và chỉ số CPU bên phải.*
+
+#### Câu dẫn đề xuất
+
+**Sang câu hỏi ba về TiDB: thêm máy lưu trữ TiKV có tự cứu được Flash-sale không?**
+
+Câu trả lời là không, nếu dữ liệu vẫn dồn một chỗ. Trên bảng phải, khi giữ nguyên một dòng tồn kho, thêm từ một lên ba TiKV chỉ nhích 1,22 đến 1,29 lần vì mọi lệnh ghi kẹt ở một Region Leader, CPU ba nút lệch hẳn 66, 123 và 63%.
+
+Ngược lại, nếu chỉ chia 27 slot trên một TiKV thì 136 Region dồn một nút khiến CPU chạm trần 200%, chỉ tăng 1,37 đến 1,44 lần.
+
+Khi kết hợp cả hai — chia 27 slot rải đều 46, 45, 45 Region trên ba TiKV — thêm máy tăng tới 2,51 đến 2,64 lần, và hiệu ứng gộp cả hai bước đạt 3,44 đến 3,80 lần. Tương tự, đổi khóa chính `orders` sang `AUTO_RANDOM` cũng nâng hệ số mở rộng từ 2,20 lên 2,82 lần.
+
+### Slide 16. Đánh đổi 1–3 bản sao trên TiDB: hiệu năng và chịu lỗi
+
+**09:45–10:20 (35 giây)** · Mục 2.5.3
+
+*Chỉ bảng đảo thứ tự `rf=3 → rf=1 → rf=3` bên trái, nêu nghẽn CPU Raft, rồi nhấn mạnh khung cảnh báo góc phải dưới về sao chép khác sao lưu.*
+
+#### Câu dẫn đề xuất
+
+**Khi đã mở rộng được tốc độ ghi, bật 3 bản sao chịu lỗi trên TiDB sẽ đánh đổi bao nhiêu?**
+
+Để tránh nhiễu trôi hiệu năng theo thời gian, nhóm đo đảo thứ tự `rf=3`, rồi `rf=1`, rồi quay lại `rf=3` trên cùng cụm ba TiKV. Cả 8 trên 8 phép so sánh tải ghi phân tán đều cho thấy `rf=3` giảm 25 đến 47% TPS. Nguyên nhân không phải ổ đĩa mà là CPU: đồng bộ nhật ký Raft làm `commit_log` tăng 39 đến 61%, đẩy CPU cả ba nút TiKV hai vCPU chạm trần gần 200%.
+
+Đánh đổi ở đây rất rõ: `rf=1` chỉ làm mốc đo, còn `rf=3` chịu giảm tốc độ để khi một bản sao gặp sự cố, hai bản sao còn lại vẫn đủ đa số Raft thay thế và giữ dịch vụ chạy tiếp.
+
+Tuy nhiên cần nhấn mạnh một giới hạn quan trọng: chịu lỗi ở `rf=3` chỉ là khả năng thay thế khi một bản sao bị hỏng, hoàn toàn không khắc phục được dữ liệu sai do lỗi nghiệp vụ hay xóa nhầm — vì dữ liệu sai cũng sẽ được nhân bản sang cả ba nút. Do đó hệ thống vẫn bắt buộc phải có cơ chế sao lưu backup riêng.
+
+### Slide 17. Đổi lược đồ khi đang bán hàng
+
+**10:20–11:10 (50 giây)** · Mục 2.6
 
 *Chỉ biểu đồ so sánh ba hệ khi có giao dịch đọc dài 60 giây, rồi lướt bảng ba chiến lược và quy trình ở đáy.*
 
@@ -258,9 +287,9 @@ Sang cập nhật đơn cũ trên Docker: chạy liên tục làm MySQL giảm 5
 
 Cập nhật lô 1.000 dòng, nghỉ 20 mili giây giữ TPS cao nhất cả ba hệ và giảm 25,5 lần đỉnh p99 trên MySQL, cuối cùng đối soát dữ liệu.
 
-### Slide 16. Khuyến nghị triển khai và giới hạn nghiên cứu
+### Slide 18. Khuyến nghị triển khai và giới hạn nghiên cứu
 
-**11:00–11:35 (35 giây)** · Mục 2.5.2, 2.5.3 và 2.7.2 đến 2.7.3
+**11:10–11:40 (30 giây)** · Mục 2.5.2, 2.5.3 và 2.7.2 đến 2.7.3
 
 *Chỉ dãy số [2, 1, 1] ở hàng giữa, dừng một nhịp ngắn rồi chốt hai giới hạn cuối.*
 
@@ -272,9 +301,9 @@ Khi hàng còn nhiều, chia slot chốt thêm rất nhiều đơn. Nhưng khi c
 
 Cần đếm tỉ lệ từ chối nhầm và gom nhiều slot khi kho cạn. Ngoài ra, đơn nhiều kho chưa tách được khỏi nhiễu, và thử lỗi chưa gồm chết máy chủ cơ sở dữ liệu.
 
-### Slide 17. Đóng góp và liên hệ thực tiễn
+### Slide 19. Đóng góp và liên hệ thực tiễn
 
-**11:35–12:15 (40 giây)** · Mục 2.7.4 và Kết luận
+**11:40–12:15 (35 giây)** · Mục 2.7.4 và Kết luận
 
 *Nêu gọn đóng góp bên trên, sau đó đi qua ba ví dụ Shopify, Shopee và Alibaba Cloud.*
 
@@ -288,7 +317,7 @@ Cần đếm tỉ lệ từ chối nhầm và gom nhiều slot khi kho cạn. Ng
 
 Các số đo chạy trên hạ tầng thử nghiệm riêng.
 
-### Slide 18. Tổng hợp kết quả theo câu hỏi nghiên cứu
+### Slide 20. Tổng hợp kết quả theo câu hỏi nghiên cứu
 
 **12:15–12:50 (35 giây)** · Mục 2.7.1
 
@@ -306,7 +335,7 @@ Ba, trên TiDB cần phân tán dữ liệu trước khi thêm máy, tính chi p
 
 Bốn, đổi lược đồ khi bán: TiDB không treo, MySQL giới hạn chờ khóa, rồi chuyển lô 1.000 dòng.
 
-### Slide 19. Cảm ơn cô và các bạn!
+### Slide 21. Cảm ơn cô và các bạn!
 
 **12:50–13:00 (10 giây)** · Kết luận
 
@@ -320,7 +349,7 @@ Bốn, đổi lược đồ khi bán: TiDB không treo, MySQL giới hạn chờ
 
 Chọn đúng slide tương ứng với câu hỏi của giảng viên hoặc nhóm phản biện (6 slide: Hỏi đáp 1/6 đến 6/6).
 
-### Slide 20. Tồn kho không âm vẫn có thể bán vượt
+### Slide 22. Tồn kho không âm vẫn có thể bán vượt
 
 **NHÓM 11** · Mục 2.3.1 · Hỏi đáp 1/6
 
@@ -334,7 +363,7 @@ Trên bảng đối soát với tồn đầu 1.000 sản phẩm, cả ba hệ đ
 
 Hãy hình dung kho còn 10, khách A mua 3 và khách B mua 5 cùng đọc thấy 10: A ghi 7, B ghi đè 5, sổ bán ghi 8 nhưng kho chỉ giảm 5 thay vì còn 2. TiDB và MongoDB cùng đọc snapshot nhưng khác nhau ở lúc ghi: MongoDB phát hiện xung đột ghi, hủy giao dịch đến sau để đọc lại, còn MySQL và TiDB bi quan vẫn cho ghi đè. Cách sửa triệt để là trừ kho bằng một lệnh UPDATE có điều kiện.
 
-### Slide 21. Chia slot: khuyến nghị cho pha còn hàng
+### Slide 23. Chia slot: khuyến nghị cho pha còn hàng
 
 **NHÓM 1** · Mục 2.4.1 và 2.7.3 · Hỏi đáp 2/6
 
@@ -348,7 +377,7 @@ Khi còn hàng (64 khách, một món nóng), chia 27 slot kèm cấp mã đơn 
 
 Ngược lại, trong lượt tồn nhỏ 1.000 với 9 slot, khi kho đã cạn thì chia slot xử lý từ chối chậm hơn trên cả ba hệ — ví dụ TiDB giảm từ 21.000 xuống 2.400 lượt từ chối mỗi phút — vì mỗi yêu cầu phải dò hết cả 9 slot. Riêng MySQL phát sinh thêm khoảng 11.600 deadlock mỗi phút vì ở mức REPEATABLE READ vẫn giữ khóa trên slot không đủ hàng. Vì vậy thực tế nên chia slot lúc còn hàng và chặn sớm khi hết hàng; cơ chế chặn sớm này nhóm chưa đo.
 
-### Slide 22. 9,9 lần: hai thay đổi cùng lúc
+### Slide 24. 9,9 lần: hai thay đổi cùng lúc
 
 **NHÓM 1** · Mục 2.4.4 và 2.3.3 · Hỏi đáp 3/6
 
@@ -362,7 +391,7 @@ Nhóm chưa đo tách riêng từng yếu tố, nhưng bảng số liệu cho th
 
 Tuy nhiên đánh đổi rất rõ: khi bỏ giao dịch đa tài liệu, nếu ứng dụng chết giữa bước trừ kho và bước ghi đơn thì kho đã giảm mà không có đơn tương ứng, vi phạm luật khớp sổ.
 
-### Slide 23. Hàng kẹt trong slot và tồn kho nhỏ
+### Slide 25. Hàng kẹt trong slot và tồn kho nhỏ
 
 **NHÓM 19** · Mục 2.4.1 và 2.7.3 · Hỏi đáp 4/6
 
@@ -376,7 +405,7 @@ Các lượt tồn 1.000 với 9 slot đều đúng cả ba luật, nhưng sau k
 
 Bảng trên là cận trên lý thuyết N × (q − 1): khách cần mua 10 chiếc chỉ bị từ chối khi mọi slot đều còn tối đa 9 chiếc, tức tối đa 81 chiếc với 9 slot và 243 chiếc với 27 slot. Mô phỏng riêng (chưa chạy trên DBMS) cho trung vị lần từ chối oan đầu tiên xuất hiện khi kho còn 12 sản phẩm ở 9 slot và 40 sản phẩm ở 27 slot. Lưu ý hàng không bị kẹt vĩnh viễn vì các đơn nhỏ hơn vẫn mua được bình thường.
 
-### Slide 24. Khả năng mở rộng TiDB khi thêm TiKV
+### Slide 26. Khả năng mở rộng TiDB khi thêm TiKV
 
 **NHÓM 18** · Mục 2.5.1 · Hỏi đáp 5/6
 
@@ -390,7 +419,7 @@ Nếu giữ một dòng tồn kho, toàn bộ lệnh ghi đi qua một Region v�
 
 Khi chia thành 27 slot, tải ghi dàn đều giúp cả ba nút TiKV cùng hoạt động sát trần (138%, 199%, 190% trên trần 200%), lúc này thêm từ một lên ba TiKV tăng 2,51 đến 2,64 lần (845 lên 2.121 TPS). Còn mức 3,44 đến 3,80 lần là hiệu ứng gộp khi thay đổi cả thiết kế dữ liệu lẫn số máy.
 
-### Slide 25. Ngưỡng điều tiết trên MySQL
+### Slide 27. Ngưỡng điều tiết trên MySQL
 
 **NHÓM 18** · Mục 2.4.3 · Hỏi đáp 6/6
 
