@@ -1,6 +1,6 @@
 # Kịch bản thuyết trình Nhóm 16 — DBMS
 
-Thời lượng: **20:00** (29 slide trình bày). 5 slide hỏi đáp để dự phòng, không tính vào thời lượng. Các mốc là phân bổ dự kiến; nên tập thử một lượt với đồng hồ.
+Thời lượng: **19:15** (tối đa 20:00; 29 slide trình bày). 5 slide hỏi đáp để dự phòng, không tính vào thời lượng. Các mốc là phân bổ dự kiến; nên tập thử một lượt với đồng hồ.
 
 Nguồn: Báo cáo chính Nhóm 16 (mục 2.2–2.7); tài liệu cải tiến MRVs/Chiller chỉ dùng cho nội dung đề xuất chưa thực nghiệm.
 
@@ -146,42 +146,42 @@ TiDB gồm ba tầng. Client gửi SQL tới TiDB Server, thành phần xử lý
 Số liệu tách ba tác động. Chỉ thêm máy khi vẫn giữ một dòng tồn, TPS chỉ tăng 1,22 đến 1,29 lần, CPU lệch giữa các store. Chỉ chia thành 27 slot trên một nút, TPS tăng 1,37 đến 1,44 lần nhưng CPU nút đã chạm trần. Khi đã chia slot, bổ sung từ một lên ba TiKV tăng thêm 2,51 đến 2,64 lần. Gộp cả hai, TPS tăng 3,44 đến 3,80 lần, với CPU cả ba nút cao. Thí nghiệm khóa chính orders cũng cho thấy AUTO_RANDOM giảm điểm nóng chèn cuối bảng ở tải đều. Bài học là tối ưu bố trí dữ liệu trước, rồi mới mua thêm máy.
 
 ## Slide 22. Giao dịch 2PC liên Region và kết quả
-**14:30–15:30 (60 giây)**
+**14:30–15:05 (35 giây)**
 
-Giao dịch nhiều Region sử dụng 2PC kiểu Percolator. Pha prewrite, TiDB lấy start_ts từ PD, gửi thay đổi tới khóa primary và secondary, kiểm tra xung đột, đặt khóa và ghi dữ liệu chưa chốt. Pha commit, lấy commit_ts, chốt primary để xác lập quyết định rồi hoàn tất secondary. Nếu chưa có quyết định commit, giao dịch có thể rollback. Đây là đường 2PC cơ bản, thực tế TiDB có Async Commit và 1PC khi đủ điều kiện. Bảng đo cho một kho thấy gom leader tốt hơn tách, 2.022 so với 1.459 TPS; chưa kết luận hơn PD tự quyết vì khoảng dao động chồng nhau. Với 2–4 kho, chưa quan sát chi phí liên phân vùng vượt nhiễu. Đơn một kho vẫn có thể ghi nhiều bảng và nhiều Region; chưa cô lập đường commit, nên không được coi bảng này là chi phí thuần 2PC.
+TiDB dùng giao dịch 2PC kiểu Percolator: pha Prewrite đặt khóa và ghi tạm trên Primary và Secondary, còn pha Commit chốt khóa Primary để quyết định giao dịch rồi hoàn tất phần còn lại.
 
-## Slide 23. Đánh đổi 1–3 bản sao trên TiDB: hiệu năng và chịu lỗi
-**15:30–16:25 (55 giây)**
+Điểm nổi bật trên bảng nằm ở đơn 1 kho: gom các Region Leader về cùng nút giúp đạt 2.022 TPS và p99 133 mili giây, cao hơn 39% so với tách Leader (1.459 TPS, 209 mili giây).
 
-Khép lại phần TiDB: bật 3 bản sao chịu lỗi rf=3 đánh đổi bao nhiêu tốc độ và bảo vệ được gì?
+Còn với đơn 2 đến 4 kho, chênh lệch nhỏ và nhóm chưa tách được chi phí 2PC thuần khỏi nhiễu, vì ngay cả đơn 1 kho vẫn có thể ghi qua nhiều Region.
 
-Nhóm đo đảo thứ tự rf=3 → rf=1 → rf=3 trên cùng cụm 3 TiKV (45 lượt hợp lệ) để loại nhiễu trôi hiệu năng. Cả 8/8 phép so sánh tải ghi phân tán đều cho thấy rf=3 giảm 25–47% TPS (còn 1 dòng nóng đảo chiều nên chưa kết luận).
+## Slide 23. Đánh đổi 1–3 bản sao trên TiDB
+**15:05–15:40 (35 giây)**
 
-Góc trái dưới chứng minh nút thắt nằm ở CPU TiKV chứ không phải đĩa: đĩa EBS chỉ bận 39–48%, còn Multi-Raft ở rf=3 nhân ba công việc ghi, đẩy commit_log tăng 39–61% (3,50 lên 4,87–5,62 ms) và CPU cả ba TiKV 2 vCPU chạm trần 197–200%.
+Khép lại phần TiDB: bật 3 bản sao chịu lỗi rf=3 đánh đổi bao nhiêu tốc độ?
 
-Đánh đổi rất rõ: rf=1 chỉ làm mốc đo không dự phòng; rf=3 giảm 25–47% tốc độ để khi một bản sao hỏng, hai bản sao còn lại đủ đa số Raft 2/3 bầu Leader thay thế.
+Đo đảo thứ tự rf=3 → rf=1 → rf=3 trên 3 TiKV cho thấy cả 8/8 phép đo tải phân tán đều giảm 25 đến 47% TPS. Nút thắt nằm ở CPU TiKV chạm trần 197–200% do nhân 3 ghi Raft, trong khi đĩa EBS chỉ bận 39–48%.
 
-Đặc biệt lưu ý khung cảnh báo góc phải dưới: chịu lỗi sao chép rf=3 không phải sao lưu Backup. rf=3 chỉ thay thế khi một bản sao/nút gặp sự cố vật lý; nó không khắc phục được dữ liệu sai (lỗi logic hay xóa nhầm) vì dữ liệu sai lập tức đồng bộ sang cả ba bản sao — vẫn bắt buộc có sao lưu Backup / PITR riêng.
+Đổi lại, hỏng 1 nút thì 2 bản sao còn lại vẫn đủ đa số Raft 2/3 bầu Leader chạy tiếp. Lưu ý quan trọng là rf=3 chỉ chống hỏng phần cứng chứ không thay thế Backup, vì lỗi logic hay xóa nhầm sẽ đồng bộ sang cả 3 bản sao.
 
 ## Slide 24. Đổi lược đồ khi đang bán hàng
-**16:25–17:05 (40 giây)**
+**15:40–16:20 (40 giây)**
 
 Cuối cùng là bài toán đổi lược đồ: thêm trường giảm giá cho gần ba triệu dòng order_line khi khách vẫn mua hàng. MySQL hỗ trợ INSTANT, nhưng cần khóa metadata độc quyền. Khi có giao dịch đọc giữ 60 giây, ALTER chờ khóa và kéo theo chặn giao dịch mới, khiến đóng băng 57 giây. Đặt timeout 3 giây và retry giảm còn 2 giây. MongoDB linh hoạt schema, không cần ALTER để thêm field, nhưng createIndex với snapshot dài gây suy giảm TPS. TiDB Online DDL dùng trạng thái lược đồ trung gian và không làm đóng băng giao dịch mới trong phép đo này. Sau khi mở rộng schema, vẫn còn nhiệm vụ chuyển dữ liệu lịch sử.
 
 ## Slide 25. Chuyển dữ liệu cũ: so sánh và khuyến nghị
-**17:05–18:00 (55 giây)**
+**16:20–17:15 (55 giây)**
 
 Có ba chiến lược. Eager chạy liên tục nên hoàn thành nhanh nhất, nhưng giành khóa và I/O với mua hàng, khiến TPS MySQL giảm 53 phần trăm và TiDB giảm 42 phần trăm ở tải chuẩn. Batch 1.000 dòng, nghỉ 20 mili giây, giữ TPS trung vị cao nhất ở q bằng 25 phần trăm. Lazy cập nhật khi khách đọc bản ghi cũ, giữ p99 gần nền trên MongoDB và TiDB nhưng biến lần đọc đầu thành ghi; khi q cao chi phí tăng. Khuyến nghị là giới hạn chờ khóa, mở rộng online, chuyển theo batch nhỏ mặc định rồi đối soát và thu gọn. Số liệu này mới là thử sơ bộ Docker, không suy rộng thành bảo đảm production.
 
 ## Slide 26. Khuyến nghị triển khai và giới hạn nghiên cứu
-**18:00–18:45 (45 giây)**
+**17:15–18:00 (45 giây)**
 
 Hiệu quả chia slot gắn chặt với pha còn hàng — khi kho cạn dần cần chú ý hai mặt trái.
 
 Một là phân mảnh cục bộ: ba slot còn 2, 1 và 1, tổng còn 4 nhưng đơn mua 3 vẫn bị từ chối oan. Hai là khi hết sạch hàng, phải dò nhiều slot nên từ chối chậm hơn cách một dòng. Vì vậy cần đo tỉ lệ từ chối nhầm, gom slot khi gần cạn và chặn sớm khi hết hàng. Hai giới hạn nghiên cứu là đơn 1–4 kho chưa tách khỏi nhiễu và tiêm lỗi mới dừng ở chết ứng dụng.
 
 ## Slide 27. Đóng góp và liên hệ thực tiễn
-**18:45–19:15 (30 giây)**
+**18:00–18:30 (30 giây)**
 
 Các quy luật đo được khớp rõ với kiến trúc thực tế của những sàn thương mại điện tử lớn.
 
@@ -190,7 +190,7 @@ Các quy luật đo được khớp rõ với kiến trúc thực tế của nh�
 Đối chiếu thực tiễn: Shopify tách tồn kho nhiều dòng trên MySQL — cùng nguyên lý chia slot. Shopee mở rộng TiDB, khớp bài học phân tán khóa trước khi thêm TiKV. Còn Alibaba Cloud tách trừ kho Tair khỏi ghi đơn bất đồng bộ, phản ánh đúng đánh đổi bỏ đa giao dịch: rất nhanh nhưng bắt buộc có đối soát bù khi sự cố xảy ra.
 
 ## Slide 28. Tổng hợp kết quả theo câu hỏi nghiên cứu
-**19:15–19:50 (35 giây)**
+**18:30–19:05 (35 giây)**
 
 Em xin chốt lại bốn câu hỏi nghiên cứu đầu bài.
 
@@ -203,7 +203,7 @@ Ba, trên TiDB cần phân tán khóa trước khi thêm TiKV (27 slot tăng 2,5
 Bốn, đổi lược đồ khi bán: TiDB không treo, MongoDB chịu áp lực ghim snapshot, MySQL giới hạn chờ MDL (57 xuống 2 giây), rồi chuyển dữ liệu lô 1.000 dòng nghỉ 20 mili giây.
 
 ## Slide 29. Cảm ơn cô và các bạn!
-**19:50–20:00 (10 giây)**
+**19:05–19:15 (10 giây)**
 
 Cảm ơn cô và các bạn đã lắng nghe phần trình bày của nhóm 16! Em xin mời cô và các bạn đặt câu hỏi ạ.
 
