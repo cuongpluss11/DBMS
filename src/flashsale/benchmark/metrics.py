@@ -36,6 +36,11 @@ class Phase:
     # P2: tổng số lần thử slot và số lần trừ món nóng qua slot (kể cả hết hàng, retry và giao dịch sau đó bị hủy).
     slot_attempts: int = 0
     slot_items: int = 0
+    # Cải tiến chia slot: số yêu cầu bị chặn sớm không chạm DBMS, số từ chối oan phát hiện được và số lần gộp slot.
+    early_exits: int = 0
+    false_rejects: int = 0
+    slot_merges: int = 0
+    slot_merge_errors: int = 0
     # Tải vòng mở: yêu cầu bị từ chối vì hàng đợi đầy, yêu cầu còn trong hàng đợi lúc hết phase, thời gian chờ
     # (đến lúc bắt đầu chạy, gồm hàng đợi và cổng điều tiết) của các yêu cầu trong cửa sổ đo.
     rejected: int = 0
@@ -95,7 +100,7 @@ class Phase:
         self.read_clean_latency.extend(part.read_clean_latency)
         for key in ("retry_requests", "retry_attempts", "draws", "top100", "top1", "drained",
                     "out_of_stock_all", "unknown_commits", "slot_attempts", "slot_items", "rejected",
-                    "unserved", "migrated_on_demand", "migration_conflicts"):
+                    "early_exits", "false_rejects", "slot_merges", "slot_merge_errors", "unserved", "migrated_on_demand", "migration_conflicts"):
             setattr(self, key, getattr(self, key) + getattr(part, key))
 
     def series_list(self, seconds: float) -> list[int]:
@@ -135,6 +140,8 @@ class Phase:
             # Chỉ có nghĩa với variant p2 (null khi không có lần thử slot nào); đếm cả warmup-drain và lần retry.
             "slot_attempts": self.slot_attempts or None,
             "slot_attempts_per_item": self.slot_attempts / self.slot_items if self.slot_items else None,
+            "early_exits": self.early_exits or None, "false_rejects": self.false_rejects or None,
+            "slot_merges": self.slot_merges or None, "slot_merge_errors": self.slot_merge_errors or None,
             # Mục 2.4: p99 tách riêng cho "Xem đơn cũ" cần/không cần chuyển lười (E3) và số dòng chuyển theo yêu cầu.
             "read_migrated_p99_ms": percentile(sorted(self.read_migrated_latency), 99),
             "read_clean_p99_ms": percentile(sorted(self.read_clean_latency), 99),

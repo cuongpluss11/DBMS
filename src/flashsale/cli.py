@@ -112,7 +112,7 @@ def run(target: Endpoint, cfg: Settings, config_path: Path, *, reset_between: bo
         raise ValueError("placement chỉ áp dụng cho TiDB")
     if cfg.stored_procedure and target.engine != "mysql":
         raise ValueError("stored_procedure chỉ áp dụng cho MySQL (TiDB không hỗ trợ, MongoDB không có)")
-    if cfg.mongo_design == "b" and target.engine != "mongo":
+    if cfg.mongo_design != "a" and target.engine != "mongo":
         raise ValueError("mongo_design chỉ áp dụng cho MongoDB")
     if cfg.txn_mode != "default" and target.engine != "tidb":
         raise ValueError("txn_mode chỉ áp dụng cho TiDB")
@@ -204,7 +204,8 @@ def parser() -> argparse.ArgumentParser:
 
 
 VARIANT_FIELDS = ("variant", "slots", "hot_items", "order_id_batch", "arrival_rate", "queue_size",
-                  "p99_limit_ms", "abort_limit_pct", "limit_min", "lock_order", "nowait", "txn_mode", "mongo_design", "stored_procedure", "order_warehouses_min",
+                  "p99_limit_ms", "abort_limit_pct", "limit_min", "limit_decrease_factor", "limit_increase_step",
+                  "early_exit", "early_exit_ttl_seconds", "merge_slots", "lock_order", "nowait", "txn_mode", "mongo_design", "stored_procedure", "order_warehouses_min",
                   "order_warehouses_max", "warehouse_groups", "placement", "placement_scope", "placement_slot_items",
                   "migration_strategy", "old_order_read_pct", "migration_batch_size", "migration_sleep_ms",
                   "migration_delay_seconds")
@@ -225,6 +226,16 @@ def add_variant_arguments(command) -> None:
     command.add_argument("--p99-limit-ms", type=float, dest="p99_limit_ms", help="P3: ngưỡng p99 dịch vụ (ms)")
     command.add_argument("--abort-limit-pct", type=float, dest="abort_limit_pct", help="P3: ngưỡng tỉ lệ hủy (%%)")
     command.add_argument("--limit-min", type=int, dest="limit_min", help="P3: sàn của giới hạn đồng thời")
+    command.add_argument("--limit-decrease-factor", type=float, dest="limit_decrease_factor",
+                         help="P3: hệ số giảm giới hạn khi vượt ngưỡng (mặc định 0,5 = giảm một nửa)")
+    command.add_argument("--limit-increase-step", type=int, dest="limit_increase_step",
+                         help="P3: bước tăng giới hạn mỗi giây khi dưới ngưỡng (mặc định 1)")
+    command.add_argument("--early-exit", action=argparse.BooleanOptionalAction, default=None, dest="early_exit",
+                         help="P2/P3: chặn sớm yêu cầu khi một lần dò đủ N slot vừa không đủ hàng")
+    command.add_argument("--early-exit-ttl-seconds", type=float, dest="early_exit_ttl_seconds",
+                         help="P2/P3: số giây một worker tin kết quả 'đã hết' trước khi dò lại")
+    command.add_argument("--merge-slots", action=argparse.BooleanOptionalAction, default=None, dest="merge_slots",
+                         help="P2/P3: chia slot linh hoạt, gộp slot về slot 0 khi gặp từ chối oan (hàng kẹt)")
     command.add_argument("--lock-order", action=argparse.BooleanOptionalAction, default=None, dest="lock_order",
                          help="T4: khóa các món của đơn theo i_id tăng dần (MySQL, TiDB)")
     command.add_argument("--nowait", action=argparse.BooleanOptionalAction, default=None,
@@ -244,9 +255,9 @@ def add_variant_arguments(command) -> None:
                          help="2.3: chỉ stock (và stock_slot) hay mọi bảng bắt đầu bằng mã kho")
     command.add_argument("--placement-slot-items", type=int, dest="placement_slot_items",
                          help="2.3 nhóm C: số món nóng đầu bảng hạng có slot được tách và đặt leader")
-    command.add_argument("--mongo-design", choices=("a", "b"), dest="mongo_design",
+    command.add_argument("--mongo-design", choices=("a", "b", "b_txn"), dest="mongo_design",
                          help="T4: MongoDB (a) giao dịch nhiều tài liệu | (b) nhúng order_line, updateOne từng món "
-                              "(cần --variant p1)")
+                              "| b_txn: như (b) nhưng trong một giao dịch (cần --variant p1)")
     command.add_argument("--txn-mode", choices=("default", "optimistic", "pessimistic"), dest="txn_mode",
                          help="T4: chế độ giao dịch của TiDB")
     command.add_argument("--migration-strategy", choices=MIGRATION_STRATEGIES, dest="migration_strategy",
@@ -294,7 +305,7 @@ def execute_command(args) -> dict | list:
             return validate(db, Dataset(**manifest["config"]["dataset"]), args.run_id, expected,
                             manifest["dataset_state"]["counts"],
                             slots=uses_slots(manifest["config"].get("variant", "legacy")),
-                            embedded=manifest["config"].get("mongo_design") == "b",
+                            embedded=manifest["config"].get("mongo_design") in ("b", "b_txn"),
                             migration=uses_migration(manifest["config"].get("migration_strategy", "none")))
 
     target = endpoint(engine, getattr(args, "dataset", None))

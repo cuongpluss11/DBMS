@@ -1,0 +1,29 @@
+# Cải tiến chia slot, Phần 2 (bổ sung sau bảo vệ): MỘT ĐỢT FLASH-SALE TỒN NHỎ từ đầu đến khi hết hàng.
+# Tồn 1.000 mỗi món mỗi kho, một món, một kho, 64 client. Giữ 30 giây warmup như mọi profile: hàng hết ngay giây đầu
+# nên đợt bán nằm trọn trong warmup (xem tps_series.warmup cho thời gian bán hết và validation.committed_orders cho
+# tổng số đơn đã bán), còn 60 giây đo là PHA HẾT HÀNG (lượt từ chối, deadlock, p99). Đổi biến thể và cải tiến bằng CLI:
+#   --variant p1 | p2 --slots N [--early-exit] [--merge-slots]
+label = "small-stock"
+workers_per_process = 8
+concurrency = 64
+warehouse_mode = "single-warehouse"
+theta = 0
+hot_item = true
+warmup_seconds = 30
+measurement_seconds = 60
+repetitions = 3
+seed = 2026
+payment_ytd = false
+jitter = false
+variant = "p1"
+slots = 1
+hot_items = 100
+order_id_batch = 50
+
+[dataset]
+warehouses = 10
+districts = 10
+items = 100000
+customers = 3000
+initial_orders = 3000
+inventory = 1000

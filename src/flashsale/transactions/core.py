@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import random
+import time
 
 from flashsale.adapters.base import Adapter, DBError, Row
 from flashsale.migration import compute_discount
@@ -22,9 +23,22 @@ class TxnContext:
     blocks: dict[tuple[int, int], list[int]] = field(default_factory=dict)
     slot_attempts: int = 0
     slot_items: int = 0
+    # Cải tiến chia slot (mặc định tắt). `sold_out`: (kho, món) -> (số lượng nhỏ nhất đã bị từ chối sau một lần dò
+    # đủ N slot, hạn hiệu lực theo time.monotonic). `merged`: các (kho, món) đã gộp về slot 0, chỉ dò slot 0.
+    early_exit: bool = False
+    early_exit_ttl: float = 1.0
+    merge_slots: bool = False
+    sold_out: dict[tuple[int, int], tuple[int, float]] = field(default_factory=dict)
+    merged: set[tuple[int, int]] = field(default_factory=set)
+    merge_pending: tuple[int, int, int] | None = None
+    early_exits: int = 0
+    false_rejects: int = 0
+    merges: int = 0
+    merge_errors: int = 0
     lock_order: bool = False
     nowait: bool = False
     design_b: bool = False
+    design_b_txn: bool = False
     stored_procedure: bool = False
     migration_strategy: str = "none"
     migration_active: bool = True
@@ -54,10 +68,36 @@ def required(row: Row | None) -> Row:
 
 
 def execute(db: Adapter, req: Request, ctx: TxnContext | None = None) -> None:
+    if ctx is None or not ctx.merge_slots:
+        _execute(db, req, ctx)
+        return
+    ctx.merge_pending = None
+    try:
+        _execute(db, req, ctx)
+    except DBError as exc:
+        pending, ctx.merge_pending = ctx.merge_pending, None
+        if exc.category == "out_of_stock" and pending is not None:
+            # Giao dịch đã rollback; việc gộp chạy ở giao dịch riêng, lỗi (deadlock, xung đột) thì bỏ qua và
+            # giữ nguyên kết quả từ chối của yêu cầu này.
+            try:
+                merge_slots(db, ctx, *pending)
+            except Exception:
+                ctx.merge_errors += 1
+        raise
+
+
+def _execute(db: Adapter, req: Request, ctx: TxnContext | None = None) -> None:
     if ctx is not None:
         ctx.last_read_migrated = False
     if ctx is not None and ctx.design_b and req.kind == "new_order":
         # Thiết kế (b): KHÔNG có giao dịch nhiều tài liệu (xem new_order_b).
+        if ctx.design_b_txn:
+            # b_txn: cùng cách nhúng như (b) nhưng toàn bộ đơn trong một giao dịch nhiều tài liệu: lỗi thì cả giao
+            # dịch abort, không cần hoàn kho thủ công.
+            with db.atomic():
+                if not (req.idempotent and lookup(db, req) is not None):
+                    _new_order_b(db, req, compensate=False)
+            return
         if not (req.idempotent and lookup(db, req) is not None):
             new_order_b(db, req)
         return
@@ -132,14 +172,57 @@ def take_stock(db: Adapter, req: Request, ctx: TxnContext, item: int, quantity: 
         # P2, món nóng: chọn ngẫu nhiên một slot; slot không đủ thì thử lần lượt các slot còn lại.
         first = ctx.rng.randrange(ctx.slots)
         ctx.slot_items += 1  # đếm mọi lần trừ món nóng (kể cả thất bại hết hàng) làm mẫu số của số lần thử
-        for step in range(ctx.slots):
+        if ctx.early_exit:
+            blocked = ctx.sold_out.get((w, item))
+            if blocked is not None and quantity >= blocked[0] and time.monotonic() < blocked[1]:
+                # Chặn sớm: một lần dò đủ N slot gần đây đã không tìm được slot đủ số lượng này (tồn chỉ giảm,
+                # nên số lượng lớn hơn cũng không đủ). Không chạm DBMS; hạn hiệu lực ngắn để dò lại định kỳ.
+                ctx.early_exits += 1
+                raise DBError("out_of_stock")
+        merged = (w, item) in ctx.merged
+        for step in range(1 if merged else ctx.slots):
             ctx.slot_attempts += 1
-            slot = {"ss_w_id": w, "ss_i_id": item, "ss_slot": (first + step) % ctx.slots}
+            slot = {"ss_w_id": w, "ss_i_id": item, "ss_slot": 0 if merged else (first + step) % ctx.slots}
             if db.change("stock_slot", slot, increment={"ss_quantity": -quantity, "ss_ytd": quantity,
                                                         "ss_order_cnt": 1},
                          at_least={"ss_quantity": quantity}) == 1:
                 return
+        if ctx.early_exit:
+            previous = ctx.sold_out.get((w, item))
+            now = time.monotonic()
+            smallest = min(previous[0], quantity) if previous is not None and now < previous[1] else quantity
+            ctx.sold_out[w, item] = (smallest, now + ctx.early_exit_ttl)
+        if ctx.merge_slots and not merged:
+            ctx.merge_pending = (w, item, quantity)
         raise DBError("out_of_stock")
+
+
+def merge_slots(db: Adapter, ctx: TxnContext, w: int, item: int, quantity: int) -> None:
+    """Chia slot linh hoạt: sau một lần dò đủ N slot không đủ `quantity`, đọc lại mọi slot (khóa theo thứ tự slot
+    tăng dần). Nếu tổng vẫn >= quantity thì đây là từ chối oan (hàng kẹt): chuyển hàng của slot 1..N-1 về slot 0 để
+    mọi yêu cầu sau chỉ dò một slot. Tổng tồn không đổi nên ba luật tồn kho vẫn đúng."""
+    key = {"ss_w_id": w, "ss_i_id": item}
+    with db.atomic():
+        rows = [required(db.one("stock_slot", {**key, "ss_slot": slot}, lock=True)) for slot in range(ctx.slots)]
+        total = sum(row["ss_quantity"] for row in rows)
+        complete = True  # false nếu có slot không chuyển được (đọc không khóa như MongoDB, đổi giữa chừng)
+        if total >= quantity:
+            for slot, row in enumerate(rows[1:], 1):
+                moved = row["ss_quantity"]
+                if moved <= 0:
+                    continue
+                if db.change("stock_slot", {**key, "ss_slot": slot}, increment={"ss_quantity": -moved},
+                             at_least={"ss_quantity": moved}) == 1:
+                    db.change("stock_slot", {**key, "ss_slot": 0}, increment={"ss_quantity": moved})
+                else:
+                    complete = False
+        others_empty = all(row["ss_quantity"] == 0 for row in rows[1:])
+    # Chỉ ghi nhận sau khi giao dịch gộp đã commit.
+    if total >= quantity:
+        ctx.false_rejects += 1
+        ctx.merges += 1
+    if (total >= quantity and complete) or others_empty:
+        ctx.merged.add((w, item))
 
 
 def new_order(db: Adapter, req: Request, ctx: TxnContext | None = None) -> None:
@@ -200,7 +283,7 @@ def new_order_b(db: Adapter, req: Request) -> None:
         raise converted from exc
 
 
-def _new_order_b(db: Adapter, req: Request) -> None:
+def _new_order_b(db: Adapter, req: Request, compensate: bool = True) -> None:
     w, d = req.warehouse, req.district
     order_id = db.take_counter("district", {"d_w_id": w, "d_id": d}, "d_next_o_id", 1)
     deducted: list[tuple[int, int]] = []
@@ -234,7 +317,7 @@ def _new_order_b(db: Adapter, req: Request) -> None:
         keep_stock = True  # từ đây đơn đã cam kết: lỗi ở bước sau không được hoàn kho
         db.insert("new_order", dict(no_w_id=w, no_d_id=d, no_o_id=order_id, run_id=req.run_id))
     except BaseException:
-        if not keep_stock:
+        if compensate and not keep_stock:
             for item, quantity in reversed(deducted):
                 for _ in range(3):  # hoàn kho tốt nhất có thể; thất bại hẳn thì luật 2 sẽ phát hiện
                     try:

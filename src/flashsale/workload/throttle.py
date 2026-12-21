@@ -19,18 +19,22 @@ ABORT_CATEGORIES = ("deadlock", "write_conflict", "timeout", "transaction_abort"
 
 
 def next_limit(limit: int, p99_ms: float | None, abort_pct: float | None, *, lowest: int, highest: int,
-               p99_limit_ms: float, abort_limit_pct: float) -> int:
+               p99_limit_ms: float, abort_limit_pct: float, decrease_factor: float = 0.5,
+               increase_step: int = 1) -> int:
+    """Mặc định (factor 0,5, step 1) giữ đúng luật gốc: `limit // 2` và `limit + 1`."""
     if p99_ms is None or abort_pct is None:
         return limit  # giây không có giao dịch nóng nào hoàn tất: giữ nguyên
     if p99_ms > p99_limit_ms or abort_pct > abort_limit_pct:
-        return max(lowest, limit // 2)
-    return min(highest, limit + 1)
+        return max(lowest, int(limit * decrease_factor))
+    return min(highest, limit + increase_step)
 
 
 class SharedThrottle:
-    def __init__(self, ctx, initial: int, lowest: int, highest: int, p99_limit_ms: float, abort_limit_pct: float):
+    def __init__(self, ctx, initial: int, lowest: int, highest: int, p99_limit_ms: float, abort_limit_pct: float,
+                 decrease_factor: float = 0.5, increase_step: int = 1):
         self.lowest, self.highest = lowest, highest
         self.p99_limit_ms, self.abort_limit_pct = p99_limit_ms, abort_limit_pct
+        self.decrease_factor, self.increase_step = decrease_factor, increase_step
         self.limit = ctx.Value("i", min(max(initial, lowest), highest))
         self.active = ctx.Value("i", 0)
         self.stats = ctx.Array("i", len(BIN_EDGES) + 2)  # [ô...], rồi [số giao dịch, số bị hủy]
@@ -73,7 +77,8 @@ class SharedThrottle:
         count, p99, abort = self.snapshot()
         before = self.limit.value
         after = next_limit(before, p99, abort, lowest=self.lowest, highest=self.highest,
-                           p99_limit_ms=self.p99_limit_ms, abort_limit_pct=self.abort_limit_pct)
+                           p99_limit_ms=self.p99_limit_ms, abort_limit_pct=self.abort_limit_pct,
+                           decrease_factor=self.decrease_factor, increase_step=self.increase_step)
         self.limit.value = after
         return {"limit_before": before, "limit_after": after, "hot_completed": count, "p99_ms": p99,
                 "abort_pct": abort}

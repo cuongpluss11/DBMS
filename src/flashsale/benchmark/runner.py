@@ -35,8 +35,10 @@ def make_context(cfg: Settings, zipf: Zipf, repetition: int, worker: int,
     ctx = TxnContext(cfg.variant, cfg.slots,
                      frozenset(zipf.item_ids[:cfg.hot_items]) if uses_slots(cfg.variant) else frozenset(),
                      cfg.order_id_batch, rng=Random(f"{cfg.seed}:{repetition}:{worker}:slots"),
-                     lock_order=cfg.lock_order, nowait=cfg.nowait, design_b=cfg.mongo_design == "b",
-                     stored_procedure=cfg.stored_procedure,
+                     lock_order=cfg.lock_order, nowait=cfg.nowait, design_b=cfg.mongo_design in ("b", "b_txn"),
+                     design_b_txn=cfg.mongo_design == "b_txn", stored_procedure=cfg.stored_procedure,
+                     early_exit=cfg.early_exit, early_exit_ttl=cfg.early_exit_ttl_seconds,
+                     merge_slots=cfg.merge_slots,
                      migration_strategy=cfg.migration_strategy, item_prices=item_prices or {})
     return None if ctx.is_2_1 else ctx
 
@@ -70,6 +72,8 @@ def client(endpoint: Endpoint, cfg: Settings, zipf: Zipf, run_id: str, repetitio
             if feed:
                 feed.start(start, deadline)
             attempts, items = (ctx.slot_attempts, ctx.slot_items) if ctx else (0, 0)
+            exits0, rejects0, merges0, errors0 = ((ctx.early_exits, ctx.false_rejects, ctx.merges, ctx.merge_errors)
+                                                  if ctx else (0, 0, 0, 0))
             on_demand, mig_conflicts = (ctx.migrated_on_demand, ctx.migration_conflicts) if ctx else (0, 0)
             mig_activate_at = (start + cfg.migration_delay_seconds) if i == 1 else float("inf")
             while time.monotonic() < deadline:
@@ -103,6 +107,10 @@ def client(endpoint: Endpoint, cfg: Settings, zipf: Zipf, run_id: str, repetitio
                              bool(ctx and ctx.last_read_migrated))
             if ctx:
                 phase.slot_attempts, phase.slot_items = ctx.slot_attempts - attempts, ctx.slot_items - items
+                phase.early_exits = ctx.early_exits - exits0
+                phase.false_rejects = ctx.false_rejects - rejects0
+                phase.slot_merges = ctx.merges - merges0
+                phase.slot_merge_errors = ctx.merge_errors - errors0
                 phase.migrated_on_demand = ctx.migrated_on_demand - on_demand
                 phase.migration_conflicts = ctx.migration_conflicts - mig_conflicts
             phases.append(phase)
@@ -186,7 +194,8 @@ def phases(endpoint: Endpoint, cfg: Settings, db: Adapter, run_id: str,
     mig_box: dict = {"result": None, "error": None}
     # P3: một bộ điều tiết dùng chung mọi process; bộ điều khiển chạy ở process này, mỗi giây một bước.
     throttle = (SharedThrottle(ctx, cfg.concurrency, cfg.limit_min, cfg.concurrency, cfg.p99_limit_ms,
-                               cfg.abort_limit_pct) if cfg.variant == "p3" else None)
+                               cfg.abort_limit_pct, cfg.limit_decrease_factor, cfg.limit_increase_step)
+                if cfg.variant == "p3" else None)
     trace: list[dict] = []
 
     def run_migration_worker(measure_start: float, measure_deadline: float) -> None:
@@ -322,7 +331,9 @@ def run_one(endpoint: Endpoint, cfg: Settings, db: Adapter, repetition: int, out
                      "order_id_batch": cfg.order_id_batch, "arrival_rate": cfg.arrival_rate,
                      "queue_size": cfg.queue_size if cfg.arrival_rate else None,
                      "throttle": ({"p99_limit_ms": cfg.p99_limit_ms, "abort_limit_pct": cfg.abort_limit_pct,
-                                   "limit_min": cfg.limit_min, "limit_max": cfg.concurrency}
+                                   "limit_min": cfg.limit_min, "limit_max": cfg.concurrency,
+                                   "decrease_factor": cfg.limit_decrease_factor,
+                                   "increase_step": cfg.limit_increase_step}
                                   if cfg.variant == "p3" else None), "prepare_seconds": None}
     throttle_summary = None
     if evidence["indexed"] and cfg.stored_procedure:
@@ -404,12 +415,18 @@ def run_one(endpoint: Endpoint, cfg: Settings, db: Adapter, repetition: int, out
     if evidence["indexed"]:
         try:
             validation = validate(db, cfg.dataset, run_id, expected or (), dataset_state["counts"],
-                                  slots=uses_slots(cfg.variant), embedded=cfg.mongo_design == "b",
+                                  slots=uses_slots(cfg.variant), embedded=cfg.mongo_design in ("b", "b_txn"),
                                   migration=uses_migration(cfg.migration_strategy))
             if expected is None:
                 validation["rules"]["idempotency"] = None
         except Exception as exc:
             protocol_errors.append(f"validation_failed: {type(exc).__name__}: {exc}")
+    hot_stock_left = None
+    if evidence["indexed"] and expected is not None:
+        try:
+            hot_stock_left = hot_item_stock_left(db, cfg, zipf.item_ids[0])
+        except Exception as exc:
+            hot_stock_left = {"error": f"{type(exc).__name__}: {exc}"}
     if protocol_errors:
         validation["status"] = "INVALID"
         logging.error("run_id=%s lỗi giao thức: %s", run_id, "; ".join(protocol_errors))
@@ -428,6 +445,7 @@ def run_one(endpoint: Endpoint, cfg: Settings, db: Adapter, repetition: int, out
         "migration_strategy": cfg.migration_strategy, "old_order_read_pct": cfg.old_order_read_pct,
         "migration_batch_size": cfg.migration_batch_size if cfg.migration_strategy in ("batch", "lazy") else None,
         "migration": migration_result,
+        "early_exit": cfg.early_exit, "merge_slots": cfg.merge_slots, "hot_item_stock_left": hot_stock_left,
         "throttle_result": throttle_summary, "variant_setup": variant_setup,
         "client_timeout_seconds": cfg.client_timeout_seconds, "concurrency": cfg.concurrency, "warehouse_mode": cfg.warehouse_mode,
         "theta": cfg.theta, "hot_item": cfg.hot_item,
@@ -446,6 +464,25 @@ def run_one(endpoint: Endpoint, cfg: Settings, db: Adapter, repetition: int, out
     }
     write_result(directory, result)
     return result
+
+
+def hot_item_stock_left(db: Adapter, cfg: Settings, item: int) -> dict:
+    """Tồn còn lại của món nóng nhất sau lượt đo (mọi kho): tổng, và với p2/p3 số slot còn hàng. Sau một đợt bán
+    hết hàng, phần tồn còn lại mà vẫn có yêu cầu bị từ chối là hàng kẹt (so với cùng cấu hình N = 1)."""
+    total = 0
+    nonzero_slots = 0
+    for w in range(1, cfg.dataset.warehouses + 1):
+        if uses_slots(cfg.variant):
+            for row in db.many("stock_slot", {"ss_w_id": w, "ss_i_id": item}):
+                total += row["ss_quantity"]
+                nonzero_slots += row["ss_quantity"] > 0
+            stock = db.one("stock", {"s_w_id": w, "s_i_id": item})
+            total += stock["s_quantity"] if stock else 0
+        else:
+            stock = db.one("stock", {"s_w_id": w, "s_i_id": item})
+            total += stock["s_quantity"] if stock else 0
+    return {"item": item, "total": total, "nonzero_slots": nonzero_slots if uses_slots(cfg.variant) else None,
+            "initial": cfg.dataset.inventory * cfg.dataset.warehouses}
 
 
 SQL_TIER_CPU_LIMIT_PCT = 80

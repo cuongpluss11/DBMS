@@ -67,6 +67,16 @@ class Settings:
     p99_limit_ms: float = 500.0
     abort_limit_pct: float = 10.0
     limit_min: int = 1
+    # Cải tiến điều tiết (mặc định = luật gốc của đề: giảm một nửa, tăng thêm 1 mỗi giây).
+    limit_decrease_factor: float = 0.5
+    limit_increase_step: int = 1
+    # Cải tiến chia slot (chỉ p2/p3; mặc định tắt = hành vi cũ).
+    # early_exit: sau khi một lần dò đủ N slot không tìm được slot đủ q, worker nhớ "đã hết với số lượng >= q" trong
+    #   early_exit_ttl_seconds giây và từ chối ngay, không dò lại.
+    # merge_slots: khi lần dò hết hàng nhưng tổng các slot vẫn >= q (từ chối oan), gộp mọi slot còn lại về slot 0.
+    early_exit: bool = False
+    early_exit_ttl_seconds: float = 1.0
+    merge_slots: bool = False
     # Mục 2.2, nhóm T4 (đòn bẩy riêng từng hệ; mặc định tắt = hành vi trước đó).
     # lock_order: khóa/cập nhật các món của một đơn theo i_id tăng dần (MySQL, TiDB: tránh deadlock).
     # nowait: SELECT ... FOR UPDATE NOWAIT trên dòng stock rồi thử lại (chỉ MySQL/TiDB, chỉ variant legacy).
@@ -76,6 +86,8 @@ class Settings:
     txn_mode: str = "default"
     # Thiết kế MongoDB (đề mục 2.1): "a" = 9 collection + giao dịch nhiều tài liệu; "b" = nhúng order_line vào orders,
     # trừ kho bằng một lệnh updateOne có điều kiện mỗi món, hoàn lại khi lỗi, KHÔNG có giao dịch nhiều tài liệu.
+    # "b_txn" = cùng cách nhúng như (b) nhưng cả đơn nằm trong MỘT giao dịch nhiều tài liệu (không hoàn kho thủ công):
+    # dùng để tách mức tăng của (b) thành phần do nhúng dữ liệu và phần do bỏ giao dịch.
     mongo_design: str = "a"
     # T4 (MySQL): toàn bộ giao dịch đặt hàng trong MỘT stored procedure (một lần gọi qua mạng, khóa không bị giữ
     # trong lúc chờ ứng dụng). Cùng logic khóa-rồi-ghi của `legacy`, nên chỉ dùng với variant legacy.
@@ -114,6 +126,12 @@ class Settings:
         if (self.arrival_rate < 0 or self.queue_size < 1 or self.p99_limit_ms <= 0
                 or not 0 <= self.abort_limit_pct <= 100 or self.limit_min < 1):
             raise ValueError("Tham số tải vòng mở hoặc điều tiết không hợp lệ")
+        if not 0 < self.limit_decrease_factor < 1 or self.limit_increase_step < 1:
+            raise ValueError("limit_decrease_factor phải trong (0, 1) và limit_increase_step >= 1")
+        if (self.early_exit or self.merge_slots) and not uses_slots(self.variant):
+            raise ValueError("early_exit và merge_slots chỉ dùng với variant p2 hoặc p3")
+        if self.early_exit_ttl_seconds <= 0:
+            raise ValueError("early_exit_ttl_seconds phải dương")
         if self.txn_mode not in ("default", "optimistic", "pessimistic"):
             raise ValueError("txn_mode phải là default, optimistic hoặc pessimistic")
         if not 1 <= self.order_warehouses_min <= self.order_warehouses_max <= 4:
@@ -129,10 +147,10 @@ class Settings:
             raise ValueError("placement hoặc placement_scope không hợp lệ")
         if self.placement == "group" and self.warehouse_groups < 1:
             raise ValueError("placement group cần warehouse_groups >= 1")
-        if self.mongo_design not in ("a", "b"):
-            raise ValueError("mongo_design phải là a hoặc b")
-        if self.mongo_design == "b" and self.variant != "p1":
-            raise ValueError("Thiết kế (b) là P1 từng món không giao dịch: dùng variant p1")
+        if self.mongo_design not in ("a", "b", "b_txn"):
+            raise ValueError("mongo_design phải là a, b hoặc b_txn")
+        if self.mongo_design in ("b", "b_txn") and self.variant != "p1":
+            raise ValueError("Thiết kế (b) và b_txn là P1 từng món: dùng variant p1")
         if self.stored_procedure and (self.variant != "legacy" or self.nowait or self.mongo_design != "a"
                                       or self.order_id_batch):
             raise ValueError("stored_procedure chỉ dùng với variant legacy, không kèm nowait, thiết kế (b) hay lô mã đơn")
