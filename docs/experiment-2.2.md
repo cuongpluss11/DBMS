@@ -63,7 +63,7 @@ Stack `mysql` (MySQL-chỉnh, buffer pool 3 GiB, c6i.4xlarge giới hạn 12 vCP
 | P3 N=9 + lô mã 50, 1 món | 1.766 | 201 | VALID; L không giảm (32→32), vì p99 dịch vụ < 500 ms |
 | P1, θ=0,9 (không "1 món") | 1.167 | 277 | VALID |
 
-Chỉ chứng minh mã chạy đúng trên AWS; chưa kết luận về hiệu quả (cần T1/T2 đủ 3 lần lặp 30 + 60 s). Bằng chứng lưu ở `.work/g1-smoke-aws/` (không đưa lên Git).
+Chỉ chứng minh mã chạy đúng trên AWS; chưa kết luận về hiệu quả (cần T1/T2 đủ 3 lần lặp 30 + 60 s).
 
 
 ## Kết quả đo chính thức trên TiDB (AWS, 2026-11-22)

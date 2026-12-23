@@ -1,4 +1,4 @@
-"""Tổng hợp số liệu đo kiểm chứng ngày 23/12/2026 (results/official/verify-2026-12) dùng trong Mục 2.4–2.7, Phụ lục C và D."""
+"""Tổng hợp số liệu đo kiểm chứng ngày 23 và 24/12/2026 (results/official/verify-2026-12) dùng trong Mục 2.4–2.7, Phụ lục C và D."""
 import json
 import re
 import sys
@@ -72,3 +72,13 @@ for name, runs in points(ROOT / "tidb-vcpu"):
     cpu = [r["container_cpu_pct"] for r in runs]
     print(name, mid([r["measurement"]["tps"] for r in runs]), "|", mid([c["tidb"] for c in cpu]), "|",
           " / ".join(f"{median(c[k] for c in cpu):.0f}" for k in ("tikv1", "tikv2", "tikv3")))
+
+print("== Ổ đĩa: TPS ở 3.000 IOPS | TPS ở 10.000 IOPS")
+for engine in ("mysql", "mongo"):
+    for point in ("cond", "slots9", "slots27"):
+        cells = []
+        for iops in (3000, 10000):
+            runs = load(ROOT / f"disk-one/{engine}-{iops}/{point}.json")
+            assert all(r["validation"]["status"] == "VALID" for r in runs), (engine, iops, point)
+            cells.append(mid([r["measurement"]["tps"] for r in runs]))
+        print(engine, point, "|", " | ".join(cells))

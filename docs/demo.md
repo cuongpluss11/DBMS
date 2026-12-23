@@ -19,11 +19,11 @@ Trong MySQL Workbench, đặt `DBMS connection read time out` bằng `300` giây
 - MongoDB: [`scripts/demo/demo_mongo_1.4.js`](../scripts/demo/demo_mongo_1.4.js)
 - TiDB: [`scripts/demo/demo_tidb_1.4.sql`](../scripts/demo/demo_tidb_1.4.sql) (các bước hai kết nối nằm trong phần chú thích của file)
 
-## Mục 2.1 đến 2.4: cơ chế giao dịch (Phụ lục C.7)
+## Mục 2.1 đến 2.4: cơ chế giao dịch (Phụ lục C.6)
 
 Dùng database riêng `demo_p2`.
 
-### C.7.1. `EXPLAIN` trên TiDB
+### C.6.1. `EXPLAIN` trên TiDB
 
 Tạo bảng mẫu:
 
@@ -84,7 +84,7 @@ SELECT o_id FROM orders WHERE request_id = 'req-001';
 
 Cần thấy: cả bốn kế hoạch dùng `Point_Get`, `estRows = 1.00`.
 
-### C.7.3. Xung đột ghi trên MongoDB
+### C.6.3. Xung đột ghi trên MongoDB
 
 Dán vào `mongosh`:
 
@@ -167,7 +167,7 @@ INSERT INTO stock VALUES (1, 101, 5);
 INSERT INTO stock_slot VALUES (1, 101, 0, 5), (1, 101, 1, 5);
 ```
 
-### C.7.2. Chờ khóa dòng trên mặt hàng nóng
+### C.6.2. Chờ khóa dòng trên mặt hàng nóng
 
 Kết nối 1 (giữ khóa, chưa `COMMIT`):
 
@@ -208,7 +208,7 @@ JOIN information_schema.innodb_trx r
 
 Cần thấy: `waiting_trx` chờ khóa `X,REC_NOT_GAP` trên `(1, 101)`. Sau đó `COMMIT` ở Kết nối 1 (Kết nối 2 sửa 0 dòng vì không đủ hàng) và `ROLLBACK` ở Kết nối 2.
 
-### C.7.4. Đọc rồi ghi đè gây mất cập nhật
+### C.6.4. Đọc rồi ghi đè gây mất cập nhật
 
 1. Kết nối 1 đọc tồn kho:
 
@@ -261,7 +261,7 @@ GROUP BY s.s_quantity;
 
 Cần thấy: bán `6` nhưng tồn chỉ giảm `3`, trạng thái `INVALID (LOST UPDATE!)`.
 
-### C.7.5. Chống trùng đơn khi thử lại
+### C.6.5. Chống trùng đơn khi thử lại
 
 Câu `INSERT` thứ hai cố ý lỗi; sau đó chạy riêng câu `SELECT`.
 
@@ -286,7 +286,7 @@ WHERE request_id = 'req-flashsale-001';
 
 Cần thấy: lỗi `1062` ở lần chèn lặp và chỉ một đơn đã chốt.
 
-### C.7.6. Chia slot tồn kho
+### C.6.6. Chia slot tồn kho
 
 Kết nối 1 (giữ khóa slot 0):
 
@@ -322,7 +322,7 @@ ORDER BY ss_slot;
 
 Cần thấy: tổng tồn còn `3`.
 
-### C.7.7. `FOR UPDATE NOWAIT`
+### C.6.7. `FOR UPDATE NOWAIT`
 
 Kết nối 1:
 

@@ -62,7 +62,7 @@ tiup cluster start flashsale
 Phiên bản v8.5.7 trùng với `docker/compose.tidb.yml`. Topology đặt `replication.max-replicas: 1`, `storage.block-cache.capacity: "1GiB"` (cùng giá trị ở cả hai cụm) và giữ mặc định đồng bộ log Raft. Grafana của cụm chạy trên VM `monitor` (cổng 3000): truy cập bằng SSH tunnel, không mở cổng ra Internet.
 
 ### 4. EBS snapshot và khôi phục
-Sau khi nạp dữ liệu xong và dừng DBMS, tạo snapshot của ổ dữ liệu (`aws ec2 create-snapshot --volume-id ...`). Lần sau đặt `data_snapshot_id` (chỉ áp dụng cho `mysql`/`mongo`) và chạy `scripts/initialize-volume.sh` trên VM trước khi đo để đọc hết volume. Cụm TiDB dựng lại bằng TiUP và nạp lại dữ liệu, chưa có quy trình snapshot cho TiDB.
+Sau khi nạp dữ liệu xong và dừng DBMS, tạo snapshot của ổ dữ liệu (`aws ec2 create-snapshot --volume-id ...`). Lần sau đặt `data_snapshot_id` (chỉ áp dụng cho `mysql`/`mongo`) và chạy `infra/aws/scripts/initialize-volume.sh` trên VM trước khi đo để đọc hết volume. Cụm TiDB dựng lại bằng TiUP và nạp lại dữ liệu, chưa có quy trình snapshot cho TiDB.
 
 ### 5. iostat khi đo
 ```bash
