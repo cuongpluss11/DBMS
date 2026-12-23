@@ -4,6 +4,8 @@ import tomllib
 
 
 VARIANTS = ("legacy", "p0", "p1", "p2", "p3")
+SLOT_PROBES = ("lock", "ordered", "peek")
+ISOLATIONS = ("default", "read-committed")
 MIGRATION_STRATEGIES = ("none", "eager", "batch", "lazy")
 
 
@@ -77,6 +79,12 @@ class Settings:
     early_exit: bool = False
     early_exit_ttl_seconds: float = 1.0
     merge_slots: bool = False
+    # Cách dò slot (chỉ p2/p3). lock = dò vòng từ slot ngẫu nhiên, mỗi lần thử là một UPDATE giữ khóa (hành vi cũ);
+    # ordered = luôn dò từ slot 0 tăng dần (mọi giao dịch khóa cùng thứ tự); peek = đọc không khóa mọi slot một lần rồi
+    # chỉ UPDATE slot còn đủ hàng.
+    slot_probe: str = "lock"
+    # Mức cô lập của phiên (chỉ MySQL/TiDB). default = mặc định của DBMS (REPEATABLE READ).
+    isolation: str = "default"
     # Mục 2.2, nhóm T4 (đòn bẩy riêng từng hệ; mặc định tắt = hành vi trước đó).
     # lock_order: khóa/cập nhật các món của một đơn theo i_id tăng dần (MySQL, TiDB: tránh deadlock).
     # nowait: SELECT ... FOR UPDATE NOWAIT trên dòng stock rồi thử lại (chỉ MySQL/TiDB, chỉ variant legacy).
@@ -130,6 +138,10 @@ class Settings:
             raise ValueError("limit_decrease_factor phải trong (0, 1) và limit_increase_step >= 1")
         if (self.early_exit or self.merge_slots) and not uses_slots(self.variant):
             raise ValueError("early_exit và merge_slots chỉ dùng với variant p2 hoặc p3")
+        if self.slot_probe not in SLOT_PROBES or self.isolation not in ISOLATIONS:
+            raise ValueError(f"slot_probe phải thuộc {SLOT_PROBES}, isolation phải thuộc {ISOLATIONS}")
+        if self.slot_probe != "lock" and not uses_slots(self.variant):
+            raise ValueError("slot_probe khác lock chỉ dùng với variant p2 hoặc p3")
         if self.early_exit_ttl_seconds <= 0:
             raise ValueError("early_exit_ttl_seconds phải dương")
         if self.txn_mode not in ("default", "optimistic", "pessimistic"):

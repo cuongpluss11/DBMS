@@ -187,3 +187,30 @@ def test_mongo_design_b_txn_is_p1_only_and_validated():
         base_settings(variant="p2", mongo_design="b_txn")
     with pytest.raises(ValueError):
         base_settings(variant="p1", mongo_design="c")
+
+
+class PeekDB(type(slots_db([1]))):
+    def many(self, table, key):
+        return [dict(row) for row in self.match(table, key)]
+
+
+def test_peek_takes_no_row_lock_when_sold_out(monkeypatch):
+    lookup_free(monkeypatch)
+    db = slots_db([1, 0, 2])
+    db.__class__ = PeekDB
+    ctx = make_ctx(3, slot_probe="peek")
+    with pytest.raises(DBError) as error:
+        execute(db, order([(1, 3)]), ctx)
+    assert error.value.category == "out_of_stock" and ctx.slot_attempts == 0
+    assert ("change", "stock_slot", True, False) not in db.calls
+    execute(db, order([(1, 2)], 2), ctx)
+    assert slot_quantities_of(db) == [1, 0, 0] and ctx.slot_attempts == 1
+
+
+def test_ordered_probe_always_starts_at_slot_zero(monkeypatch):
+    lookup_free(monkeypatch)
+    db = slots_db([4, 4, 4])
+    ctx = make_ctx(3, slot_probe="ordered")
+    for n in range(1, 4):
+        execute(db, order([(1, 3)], n), ctx)
+    assert slot_quantities_of(db) == [1, 1, 1] and ctx.slot_attempts == 1 + 2 + 3

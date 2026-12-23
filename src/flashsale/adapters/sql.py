@@ -83,7 +83,7 @@ def keys(key: Row) -> tuple[str, tuple]:
 
 class SQLAdapter:
     def __init__(self, endpoint: Endpoint, *, admin: bool = False, timeout: float = 15.0,
-                 txn_mode: str = "default"):
+                 txn_mode: str = "default", isolation: str = "default"):
         self.endpoint = endpoint
         self.tidb = endpoint.engine == "tidb"
         self.in_transaction = False
@@ -96,6 +96,8 @@ class SQLAdapter:
             if not self.tidb:
                 raise ValueError("txn_mode chỉ áp dụng cho TiDB")
             self.query(f"SET SESSION tidb_txn_mode = '{txn_mode}'")
+        if isolation == "read-committed":
+            self.query("SET SESSION TRANSACTION ISOLATION LEVEL READ COMMITTED")
 
     def close(self) -> None:
         with suppress(pymysql.MySQLError):

@@ -38,7 +38,7 @@ def make_context(cfg: Settings, zipf: Zipf, repetition: int, worker: int,
                      lock_order=cfg.lock_order, nowait=cfg.nowait, design_b=cfg.mongo_design in ("b", "b_txn"),
                      design_b_txn=cfg.mongo_design == "b_txn", stored_procedure=cfg.stored_procedure,
                      early_exit=cfg.early_exit, early_exit_ttl=cfg.early_exit_ttl_seconds,
-                     merge_slots=cfg.merge_slots,
+                     merge_slots=cfg.merge_slots, slot_probe=cfg.slot_probe,
                      migration_strategy=cfg.migration_strategy, item_prices=item_prices or {})
     return None if ctx.is_2_1 else ctx
 
@@ -56,7 +56,8 @@ def client(endpoint: Endpoint, cfg: Settings, zipf: Zipf, run_id: str, repetitio
 
     db = None
     try:
-        db = open_adapter(endpoint, timeout=cfg.client_timeout_seconds, txn_mode=cfg.txn_mode)
+        db = open_adapter(endpoint, timeout=cfg.client_timeout_seconds, txn_mode=cfg.txn_mode,
+                          isolation=cfg.isolation)
         jitter = Random(f"{cfg.seed}:{repetition}:{worker}:jitter") if cfg.jitter else None
         ctx = make_context(cfg, zipf, repetition, worker, item_prices=item_prices)
         phases = []
@@ -445,7 +446,8 @@ def run_one(endpoint: Endpoint, cfg: Settings, db: Adapter, repetition: int, out
         "migration_strategy": cfg.migration_strategy, "old_order_read_pct": cfg.old_order_read_pct,
         "migration_batch_size": cfg.migration_batch_size if cfg.migration_strategy in ("batch", "lazy") else None,
         "migration": migration_result,
-        "early_exit": cfg.early_exit, "merge_slots": cfg.merge_slots, "hot_item_stock_left": hot_stock_left,
+        "early_exit": cfg.early_exit, "merge_slots": cfg.merge_slots, "slot_probe": cfg.slot_probe,
+        "isolation": cfg.isolation, "hot_item_stock_left": hot_stock_left,
         "throttle_result": throttle_summary, "variant_setup": variant_setup,
         "client_timeout_seconds": cfg.client_timeout_seconds, "concurrency": cfg.concurrency, "warehouse_mode": cfg.warehouse_mode,
         "theta": cfg.theta, "hot_item": cfg.hot_item,

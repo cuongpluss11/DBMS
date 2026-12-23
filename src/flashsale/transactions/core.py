@@ -28,6 +28,7 @@ class TxnContext:
     early_exit: bool = False
     early_exit_ttl: float = 1.0
     merge_slots: bool = False
+    slot_probe: str = "lock"  # lock | ordered | peek (xem config.Settings)
     sold_out: dict[tuple[int, int], tuple[int, float]] = field(default_factory=dict)
     merged: set[tuple[int, int]] = field(default_factory=set)
     merge_pending: tuple[int, int, int] | None = None
@@ -180,9 +181,20 @@ def take_stock(db: Adapter, req: Request, ctx: TxnContext, item: int, quantity: 
                 ctx.early_exits += 1
                 raise DBError("out_of_stock")
         merged = (w, item) in ctx.merged
-        for step in range(1 if merged else ctx.slots):
+        if merged:
+            order = [0]
+        elif ctx.slot_probe == "ordered":
+            order = list(range(ctx.slots))
+        else:
+            order = [(first + step) % ctx.slots for step in range(ctx.slots)]
+        if ctx.slot_probe == "peek":
+            # Đọc không khóa: chỉ để bỏ qua slot không đủ hàng; điều kiện trong UPDATE vẫn quyết định tính đúng đắn.
+            enough = {row["ss_slot"] for row in db.many("stock_slot", {"ss_w_id": w, "ss_i_id": item})
+                      if row["ss_quantity"] >= quantity}
+            order = [number for number in order if number in enough]
+        for number in order:
             ctx.slot_attempts += 1
-            slot = {"ss_w_id": w, "ss_i_id": item, "ss_slot": 0 if merged else (first + step) % ctx.slots}
+            slot = {"ss_w_id": w, "ss_i_id": item, "ss_slot": number}
             if db.change("stock_slot", slot, increment={"ss_quantity": -quantity, "ss_ytd": quantity,
                                                         "ss_order_cnt": 1},
                          at_least={"ss_quantity": quantity}) == 1:

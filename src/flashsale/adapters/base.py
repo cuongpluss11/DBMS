@@ -54,9 +54,9 @@ class Adapter(Protocol):
 
 
 def open_adapter(endpoint: Endpoint, *, admin: bool = False, timeout: float = 15.0,
-                 txn_mode: str = "default") -> Adapter:
+                 txn_mode: str = "default", isolation: str = "default") -> Adapter:
     if endpoint.engine == "mongo":
         from .mongo import MongoAdapter
         return MongoAdapter(endpoint, timeout=timeout)
     from .sql import SQLAdapter
-    return SQLAdapter(endpoint, admin=admin, timeout=timeout, txn_mode=txn_mode)
+    return SQLAdapter(endpoint, admin=admin, timeout=timeout, txn_mode=txn_mode, isolation=isolation)

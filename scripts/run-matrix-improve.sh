@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ma trận đo bổ sung (cải tiến Phần 2 sau bảo vệ). Chạy trên VM loadgen (chế độ remote) cho MỘT hệ.
-# Dùng:  scripts/run-matrix-improve.sh <mysql|mongo|tidb> [--tier s|q|m|all] [--dry-run]
+# Dùng:  scripts/run-matrix-improve.sh <mysql|mongo|tidb> [--tier s|q|m|w|c|cs|p|all] [--dry-run]
 #   s: đợt flash-sale tồn nhỏ (tồn 1.000, một món, 8 client; đợt bán nằm trong warmup, 60 giây đo là pha hết hàng), cả ba hệ:
 #        s1 trừ có điều kiện (P1) | s2 chia 9 slot | s3 chia 27 slot | s4 9 slot + chặn sớm
 #        s5 9 slot linh hoạt (gộp slot) | s6 9 slot + chặn sớm + gộp slot
@@ -28,7 +28,7 @@ while (($#)); do
     esac
 done
 case "$ENGINE" in mysql | mongo | tidb) ;; *) echo "engine không hợp lệ: $ENGINE" >&2; exit 2 ;; esac
-case "$TIER" in s | q | m | w | c | cs | all) ;; *) echo "--tier phải là s, q, m, w, c, cs hoặc all" >&2; exit 2 ;; esac
+case "$TIER" in s | q | m | w | c | cs | p | all) ;; *) echo "--tier phải là s, q, m, w, c, cs, p hoặc all" >&2; exit 2 ;; esac
 
 FS="${FLASHSALE_BIN:-flashsale}"
 LOG="${MATRIX_LOG_DIR:-results/matrix-improve-$ENGINE-$(date -u +%Y%m%dT%H%M%SZ)}"
@@ -167,6 +167,28 @@ if [[ "$TIER" == cs ]]; then
         point "$SDS" "cs$n-cond"        "$CS" --variant p1 --order-id-batch "$BATCH" "${N[@]}"
         point "$SDS" "cs$n-slots9"      "$CS" --variant p2 --slots 9 "${CP[@]}" "${N[@]}"
         point "$SDS" "cs$n-slots9-both" "$CS" --variant p2 --slots 9 "${CP[@]}" --early-exit --merge-slots "${N[@]}"
+    done
+fi
+
+# p: cách dò slot tránh deadlock (đọc tồn các slot không khóa trước rồi mới UPDATE). Hết hàng ở 8 và 512 client, còn hàng ở
+# 64 và 512 client. Không nằm trong "all".
+if [[ "$TIER" == p ]]; then
+    CS="${MATRIX_CLIENTS_SMALL_CONFIG:-configs/small-stock-clients.toml}"
+    C="${MATRIX_CLIENTS_CONFIG:-configs/clients-one.toml}"
+    SDS="${MATRIX_SMALL_DATASET:-$(load_dataset "$CS")}"
+    CP=(--slots 9 --hot-items "$HOT_ITEMS" --order-id-batch "$BATCH" --repetitions "${REPS:-3}")
+    for n in 8 512; do
+        F="$CS"; if ((n == 8)); then F="$SMALL"; fi
+        N=(--concurrency "$n")
+        point "$SDS" "p-out$n-cond"  "$F" --variant p1 --order-id-batch "$BATCH" --repetitions "${REPS:-3}" "${N[@]}"
+        point "$SDS" "p-out$n-slots9" "$F" --variant p2 "${CP[@]}" "${N[@]}"
+        point "$SDS" "p-out$n-peek"  "$F" --variant p2 "${CP[@]}" --slot-probe peek "${N[@]}"
+        point "$SDS" "p-out$n-both"  "$F" --variant p2 "${CP[@]}" --early-exit --merge-slots "${N[@]}"
+    done
+    MAIN="${MATRIX_MAIN_DATASET:-$(load_dataset "$C")}"
+    for n in 64 512; do
+        point "$MAIN" "p-in$n-slots9" "$C" --variant p2 "${CP[@]}" --concurrency "$n"
+        point "$MAIN" "p-in$n-peek"   "$C" --variant p2 "${CP[@]}" --slot-probe peek --concurrency "$n"
     done
 fi
 

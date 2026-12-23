@@ -10,7 +10,7 @@ import sys
 from flashsale.adapters.base import Endpoint, open_adapter
 from flashsale.benchmark.metrics import write_json
 from flashsale.benchmark.runner import run_one
-from flashsale.config import MIGRATION_STRATEGIES, VARIANTS, Settings, read_settings, uses_migration, uses_slots
+from flashsale.config import ISOLATIONS, SLOT_PROBES, MIGRATION_STRATEGIES, VARIANTS, Settings, read_settings, uses_migration, uses_slots
 from flashsale.data.loader import fingerprint, load, reset
 from flashsale.infra import (BUDGET_CPUS, BUDGET_MEMORY_BYTES, ENGINES, ROOT, active_engines, container_limits, endpoint, enforce_one,
                             host_info, pd_status, project_lock, ready, remote_nodes, source_hashes, setting, start, stop, tcp_rtt_ms)
@@ -116,6 +116,8 @@ def run(target: Endpoint, cfg: Settings, config_path: Path, *, reset_between: bo
         raise ValueError("mongo_design chỉ áp dụng cho MongoDB")
     if cfg.txn_mode != "default" and target.engine != "tidb":
         raise ValueError("txn_mode chỉ áp dụng cho TiDB")
+    if cfg.isolation != "default" and target.engine == "mongo":
+        raise ValueError("isolation chỉ áp dụng cho MySQL và TiDB")
     state = dataset_state(target, cfg)
     environment = host_info()
     environment["source_sha256"] = source_hashes()
@@ -205,7 +207,7 @@ def parser() -> argparse.ArgumentParser:
 
 VARIANT_FIELDS = ("variant", "slots", "hot_items", "order_id_batch", "arrival_rate", "queue_size",
                   "p99_limit_ms", "abort_limit_pct", "limit_min", "limit_decrease_factor", "limit_increase_step",
-                  "early_exit", "early_exit_ttl_seconds", "merge_slots", "lock_order", "nowait", "txn_mode", "mongo_design", "stored_procedure", "order_warehouses_min",
+                  "early_exit", "early_exit_ttl_seconds", "merge_slots", "slot_probe", "isolation", "lock_order", "nowait", "txn_mode", "mongo_design", "stored_procedure", "order_warehouses_min",
                   "order_warehouses_max", "warehouse_groups", "placement", "placement_scope", "placement_slot_items",
                   "migration_strategy", "old_order_read_pct", "migration_batch_size", "migration_sleep_ms",
                   "migration_delay_seconds")
@@ -236,6 +238,10 @@ def add_variant_arguments(command) -> None:
                          help="P2/P3: số giây một worker tin kết quả 'đã hết' trước khi dò lại")
     command.add_argument("--merge-slots", action=argparse.BooleanOptionalAction, default=None, dest="merge_slots",
                          help="P2/P3: chia slot linh hoạt, gộp slot về slot 0 khi gặp từ chối oan (hàng kẹt)")
+    command.add_argument("--slot-probe", choices=SLOT_PROBES, dest="slot_probe",
+                         help="P2/P3: cách dò slot: lock (vòng tròn, giữ khóa) | ordered (từ slot 0) | peek (đọc trước)")
+    command.add_argument("--isolation", choices=ISOLATIONS,
+                         help="Mức cô lập của phiên tải (MySQL, TiDB): default | read-committed")
     command.add_argument("--lock-order", action=argparse.BooleanOptionalAction, default=None, dest="lock_order",
                          help="T4: khóa các món của đơn theo i_id tăng dần (MySQL, TiDB)")
     command.add_argument("--nowait", action=argparse.BooleanOptionalAction, default=None,
