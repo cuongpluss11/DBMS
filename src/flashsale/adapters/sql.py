@@ -327,9 +327,35 @@ class SQLAdapter:
                 "WHERE s.own < 0 OR s.min_slot < 0 OR %s - s.total <> COALESCE(o.sold, 0) LIMIT 10")
         return self.query(statement, (initial_orders, inventory))
 
+    def tidb_lock_wait_ms(self) -> int | None:
+        """TiDB không có biến trạng thái SQL cho thời gian chờ khóa; lấy từ bộ đếm Prometheus của TiDB Server
+        (cổng trạng thái, mặc định 10080): tổng thời gian các RPC PessimisticLock (gồm cả thời gian chờ khóa phía
+        TiKV) cộng thời gian backoff vì gặp khóa (txnLock, txnLockFast, tikvLockFast). Là số cộng dồn nên chỉ có
+        nghĩa khi lấy hiệu hai thời điểm; thấp hơn thời gian chờ khóa thật nếu RPC bị lỗi trước khi ghi nhận."""
+        import os
+        import re
+        import urllib.request
+        port = int(os.environ.get("FLASHSALE_TIDB_STATUS_PORT", "10080"))
+        try:
+            with urllib.request.urlopen(f"http://{self.endpoint.host}:{port}/metrics", timeout=5) as response:
+                text = response.read().decode("utf-8", "replace")
+        except OSError:
+            return None
+        total = 0.0
+        found = False
+        for line in text.splitlines():
+            if line.startswith("tidb_tikvclient_request_seconds_sum") and 'type="PessimisticLock"' in line:
+                total += float(line.rsplit(" ", 1)[1])
+                found = True
+            elif line.startswith("tidb_tikvclient_backoff_seconds_sum") and re.search(
+                    r'type="(txnLock|txnLockFast|tikvLockFast)"', line):
+                total += float(line.rsplit(" ", 1)[1])
+                found = True
+        return int(total * 1000) if found else None
+
     def counters(self) -> dict[str, int | None]:
         if self.tidb:
-            return {"lock_wait_ms": None, "server_deadlocks": None}
+            return {"lock_wait_ms": self.tidb_lock_wait_ms(), "server_deadlocks": None}
         rows = self.query("SHOW GLOBAL STATUS WHERE Variable_name = 'Innodb_row_lock_time'")
         lock_wait = int(rows[0]["Value"]) if rows else None
         # MySQL không có status variable Innodb_deadlocks (chỉ MariaDB/Percona);

@@ -28,7 +28,7 @@ while (($#)); do
     esac
 done
 case "$ENGINE" in mysql | mongo | tidb) ;; *) echo "engine không hợp lệ: $ENGINE" >&2; exit 2 ;; esac
-case "$TIER" in s | q | m | all) ;; *) echo "--tier phải là s, q, m hoặc all" >&2; exit 2 ;; esac
+case "$TIER" in s | q | m | w | c | cs | all) ;; *) echo "--tier phải là s, q, m, w, c, cs hoặc all" >&2; exit 2 ;; esac
 
 FS="${FLASHSALE_BIN:-flashsale}"
 LOG="${MATRIX_LOG_DIR:-results/matrix-improve-$ENGINE-$(date -u +%Y%m%dT%H%M%SZ)}"
@@ -74,7 +74,8 @@ point() {
     [[ -n "$iostat_pid" ]] && { kill "$iostat_pid" 2>/dev/null || true; wait "$iostat_pid" 2>/dev/null || true; }
     if ((status)); then
         say "LỖI hoặc INVALID ở điểm $POINT_NO ($label), mã $status. Xem $out/run.err và run.json"
-        exit "$status"
+        # KEEP_GOING=1: ghi lỗi rồi đo tiếp (mức client cao có thể lỗi mà các điểm khác vẫn dùng được).
+        [[ "${KEEP_GOING:-0}" == 1 ]] || exit "$status"
     fi
 }
 
@@ -125,6 +126,48 @@ if [[ "$TIER" == m || "$TIER" == all ]]; then
         point "$MAIN" "m-b-txn"   "$H" "${M[@]}" --mongo-design b_txn
         point "$MAIN" "m-b-notxn" "$H" "${M[@]}" --mongo-design b
     fi
+fi
+
+if [[ "$TIER" == w || "$TIER" == all ]]; then
+    # w: đợt bán tồn nhỏ trên 10 kho (θ=0,9, 64 client), một kho mỗi đơn và đơn 1 đến 3 kho.
+    MULTI="${MATRIX_MULTI_CONFIG:-configs/small-stock-multi.toml}"
+    WS="${MATRIX_MULTI_DATASET:-$(load_dataset "$MULTI")}"
+    WP=(--hot-items "$HOT_ITEMS" --order-id-batch "$BATCH")
+    point "$WS" "w1-cond"          "$MULTI" --variant p1
+    point "$WS" "w2-slots9"        "$MULTI" --variant p2 --slots 9 "${WP[@]}"
+    point "$WS" "w3-slots9-both"   "$MULTI" --variant p2 --slots 9 "${WP[@]}" --early-exit --merge-slots
+    point "$WS" "w4-cross-cond"    "$MULTI" --variant p1 --order-warehouses-min 1 --order-warehouses-max 3
+    point "$WS" "w5-cross-slots9"  "$MULTI" --variant p2 --slots 9 "${WP[@]}" --order-warehouses-min 1 --order-warehouses-max 3
+    point "$WS" "w6-cross-both"    "$MULTI" --variant p2 --slots 9 "${WP[@]}" --early-exit --merge-slots \
+        --order-warehouses-min 1 --order-warehouses-max 3
+fi
+
+# c: tăng số client khi còn hàng (θ=0,9, một kho); cs: khi hết hàng (một món, tồn 1.000). Không nằm trong "all".
+# LEVELS (mặc định "256 512 1024 2048"; cs mặc định "512 1024 2048"), REPS (mặc định 3).
+if [[ "$TIER" == c ]]; then
+    C="${MATRIX_CLIENTS_CONFIG:-configs/clients.toml}"
+    MAIN="${MATRIX_MAIN_DATASET:-$(load_dataset "$C")}"
+    CP=(--hot-items "$HOT_ITEMS" --order-id-batch "$BATCH")
+    for n in ${LEVELS:-256 512 1024 2048}; do
+        N=(--concurrency "$n" --repetitions "${REPS:-3}")
+        point "$MAIN" "c$n-cond"      "$C" --variant p1 --order-id-batch "$BATCH" "${N[@]}"
+        point "$MAIN" "c$n-slots9"    "$C" --variant p2 --slots 9 "${CP[@]}" "${N[@]}"
+        point "$MAIN" "c$n-p3"        "$C" --variant p3 --slots 9 "${CP[@]}" "${N[@]}"
+        point "$MAIN" "c$n-p3-gentle" "$C" --variant p3 --slots 9 "${CP[@]}" "${N[@]}" \
+            --limit-decrease-factor 0.8 --limit-increase-step 4 --limit-min 16
+    done
+fi
+
+if [[ "$TIER" == cs ]]; then
+    CS="${MATRIX_CLIENTS_SMALL_CONFIG:-configs/small-stock-clients.toml}"
+    SDS="${MATRIX_SMALL_DATASET:-$(load_dataset "$CS")}"
+    CP=(--hot-items "$HOT_ITEMS" --order-id-batch "$BATCH")
+    for n in ${LEVELS:-512 1024 2048}; do
+        N=(--concurrency "$n" --repetitions "${REPS:-3}")
+        point "$SDS" "cs$n-cond"        "$CS" --variant p1 --order-id-batch "$BATCH" "${N[@]}"
+        point "$SDS" "cs$n-slots9"      "$CS" --variant p2 --slots 9 "${CP[@]}" "${N[@]}"
+        point "$SDS" "cs$n-slots9-both" "$CS" --variant p2 --slots 9 "${CP[@]}" --early-exit --merge-slots "${N[@]}"
+    done
 fi
 
 say "Xong $POINT_NO điểm. Tổng hợp: $FS report --results-dir results --out $LOG/report"

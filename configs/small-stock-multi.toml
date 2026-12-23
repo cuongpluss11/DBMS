@@ -1,0 +1,28 @@
+# Cải tiến chia slot, Phần 2 (bổ sung sau bảo vệ): ĐỢT BÁN TỒN NHỎ TRÊN NHIỀU KHO. Tồn 1.000 mỗi món mỗi kho, 10 kho
+# chọn đều, món chọn theo Zipf θ = 0,9 (các món nóng hết hàng trong warmup, món nguội còn hàng), 64 client, không dùng
+# chế độ một món. Đổi biến thể bằng CLI: --variant p1 | p2 --slots N [--early-exit] [--merge-slots]
+# và --order-warehouses-min/--order-warehouses-max để có đơn nhiều kho.
+label = "small-stock-multi"
+workers_per_process = 8
+concurrency = 64
+warehouse_mode = "uniform"
+theta = 0.9
+hot_item = false
+warmup_seconds = 30
+measurement_seconds = 60
+repetitions = 3
+seed = 2026
+payment_ytd = false
+jitter = false
+variant = "p1"
+slots = 1
+hot_items = 100
+order_id_batch = 50
+
+[dataset]
+warehouses = 10
+districts = 10
+items = 100000
+customers = 3000
+initial_orders = 3000
+inventory = 1000

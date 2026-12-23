@@ -143,6 +143,17 @@ def test_merge_with_early_exit_and_validator_still_reconcile(monkeypatch):
     assert report["rules"]["nonnegative"]
 
 
+def test_merge_clears_the_early_exit_memory(monkeypatch):
+    lookup_free(monkeypatch)
+    db = slots_db([3, 4])
+    ctx = make_ctx(2, merge_slots=True, early_exit=True, early_exit_ttl=60.0)
+    with pytest.raises(DBError):
+        execute(db, order([(1, 5)], 1), ctx)  # tổng 7 nhưng không slot nào đủ 5: từ chối rồi gộp
+    assert slot_quantities_of(db) == [7, 0]
+    execute(db, order([(1, 5)], 2), ctx)      # trong hạn chặn sớm vẫn phải mua được
+    assert slot_quantities_of(db) == [2, 0] and ctx.early_exits == 0
+
+
 def test_next_limit_with_gentler_factor_and_larger_step():
     rule = dict(lowest=4, highest=64, p99_limit_ms=100.0, abort_limit_pct=10.0)
     assert next_limit(40, 500.0, 0.0, **rule) == 20                           # mặc định: giảm một nửa

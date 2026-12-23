@@ -40,12 +40,15 @@ class SharedThrottle:
         self.stats = ctx.Array("i", len(BIN_EDGES) + 2)  # [ô...], rồi [số giao dịch, số bị hủy]
 
     def acquire(self) -> None:
+        # Chờ lùi dần (0,5 ms đến 20 ms): hàng nghìn client cùng thăm dò mỗi 0,5 ms sẽ làm bão hòa máy tải.
+        delay = 0.0005
         while True:
             with self.active.get_lock():
                 if self.active.value < self.limit.value:
                     self.active.value += 1
                     return
-            time.sleep(0.0005)
+            time.sleep(delay)
+            delay = min(delay * 2, 0.02)
 
     def release(self) -> None:
         with self.active.get_lock():

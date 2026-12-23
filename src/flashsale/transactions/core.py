@@ -221,6 +221,8 @@ def merge_slots(db: Adapter, ctx: TxnContext, w: int, item: int, quantity: int) 
     if total >= quantity:
         ctx.false_rejects += 1
         ctx.merges += 1
+        # Slot 0 vừa được dồn thêm hàng: bỏ ghi nhớ "đã hết" cũ, nếu không chặn sớm sẽ từ chối oan thêm tới hết hạn.
+        ctx.sold_out.pop((w, item), None)
     if (total >= quantity and complete) or others_empty:
         ctx.merged.add((w, item))
 

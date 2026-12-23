@@ -1,0 +1,25 @@
+# Pha hết hàng khi đông client: như small-stock.toml (một món) nhưng 16 client mỗi process.
+label = "small-stock-clients"
+workers_per_process = 16
+concurrency = 8
+warehouse_mode = "single-warehouse"
+theta = 0
+hot_item = true
+warmup_seconds = 30
+measurement_seconds = 60
+repetitions = 3
+seed = 2026
+payment_ytd = false
+jitter = false
+variant = "p1"
+slots = 1
+hot_items = 100
+order_id_batch = 50
+
+[dataset]
+warehouses = 10
+districts = 10
+items = 100000
+customers = 3000
+initial_orders = 3000
+inventory = 1000

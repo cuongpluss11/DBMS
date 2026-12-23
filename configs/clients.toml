@@ -1,0 +1,25 @@
+# Đợt mở rộng số client (256 đến 4.096): như hotspot.toml nhưng 16 client mỗi process.
+label = "clients"
+workers_per_process = 16
+concurrency = 64
+warehouse_mode = "single-warehouse"
+theta = 0.9
+hot_item = false
+warmup_seconds = 30
+measurement_seconds = 60
+repetitions = 3
+seed = 2026
+payment_ytd = false
+jitter = false
+variant = "p1"
+slots = 1
+hot_items = 100
+order_id_batch = 0
+
+[dataset]
+warehouses = 10
+districts = 10
+items = 100000
+customers = 3000
+initial_orders = 3000
+inventory = 1000000000

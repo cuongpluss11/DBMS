@@ -162,8 +162,8 @@ class Settings:
             raise ValueError("warehouse_mode không hợp lệ")
         if self.theta not in (0, .3, .5, .7, .9):
             raise ValueError("theta không hợp lệ")
-        if not 1 <= self.concurrency <= 256 or not 1 <= self.workers_per_process <= 32:
-            raise ValueError("Cần 1–256 client, với 1–32 client mỗi process")
+        if not 1 <= self.concurrency <= 4096 or not 1 <= self.workers_per_process <= 32:
+            raise ValueError("Cần 1–4096 client, với 1–32 client mỗi process")
         if self.warmup_seconds < 0 or self.measurement_seconds <= 0 or self.repetitions < 1:
             raise ValueError("Thời lượng hoặc số lần lặp không hợp lệ")
 
