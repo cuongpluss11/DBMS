@@ -1,0 +1,32 @@
+{
+  "engine": "mongo",
+  "run_id": "40ad4324253d438faea8ac07fa1722b7",
+  "mode": "idempotency_off_control",
+  "requests": 6000,
+  "workers": 16,
+  "post_commit_delay_ms": 40.0,
+  "kills": 56,
+  "restarts": 55,
+  "statuses": {
+    "success": 5856,
+    "write_conflict": 144
+  },
+  "requests_reattempted_after_kill": 55,
+  "rerun_found_committed": 32,
+  "rerun_not_committed": 23,
+  "orders_committed_in_db": 2869,
+  "orders_acked_success": 2856,
+  "payments_in_db": 3019,
+  "payments_acked_success": 3000,
+  "duplicate_orders": 13,
+  "duplicate_payments": 19,
+  "validation": "INVALID",
+  "rules": {
+    "nonnegative": true,
+    "reconciliation": true,
+    "idempotency": false
+  },
+  "doc_check_violations": 0,
+  "passed": true,
+  "meaning": "control detected duplicates"
+}
