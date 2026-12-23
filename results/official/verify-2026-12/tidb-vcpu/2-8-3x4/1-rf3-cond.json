@@ -1,0 +1,2132 @@
+[
+  {
+    "schema_version": 5,
+    "run_id": "4bc40fdf995e4a63aaf9152a2de61121",
+    "engine": "tidb",
+    "version": "8.0.11-TiDB-v8.5.7",
+    "label": "scaling",
+    "repetition": 1,
+    "seed": 2026,
+    "idempotency": true,
+    "variant": "p1",
+    "slots": null,
+    "hot_items": null,
+    "order_id_batch": 50,
+    "arrival_rate": 0.0,
+    "lock_order": false,
+    "nowait": false,
+    "txn_mode": "default",
+    "mongo_design": "a",
+    "stored_procedure": false,
+    "placement": "spread",
+    "placement_scope": "stock",
+    "orders_key": "composite",
+    "order_warehouses": [
+      1,
+      1
+    ],
+    "warehouse_groups": 3,
+    "placement_result": {
+      "layout": "spread",
+      "scope": "stock",
+      "stores": [
+        1,
+        4,
+        5
+      ],
+      "replicas": 3,
+      "previous_schedule": {
+        "leader-schedule-limit": 4,
+        "region-schedule-limit": 2048,
+        "merge-schedule-limit": 8,
+        "hot-region-schedule-limit": 4
+      },
+      "tables": {
+        "stock": {
+          "1": 7,
+          "4": 4,
+          "5": 4
+        }
+      },
+      "load_base_split": [
+        [
+          "10.20.1.187:20160",
+          "split.byte-threshold",
+          "31457280"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.detect-times",
+          "10"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.grpc-thread-cpu-overload-threshold-ratio",
+          "0.5"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.qps-threshold",
+          "3000"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.region-cpu-overload-threshold-ratio",
+          "0.25"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.sample-num",
+          "20"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.sample-threshold",
+          "100"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.split-balance-score",
+          "0.8"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.split-contained-score",
+          "0.5"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.unified-read-pool-thread-cpu-overload-threshold-ratio",
+          "0.4"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.byte-threshold",
+          "31457280"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.detect-times",
+          "10"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.grpc-thread-cpu-overload-threshold-ratio",
+          "0.5"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.qps-threshold",
+          "3000"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.region-cpu-overload-threshold-ratio",
+          "0.25"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.sample-num",
+          "20"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.sample-threshold",
+          "100"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.split-balance-score",
+          "0.8"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.split-contained-score",
+          "0.5"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.unified-read-pool-thread-cpu-overload-threshold-ratio",
+          "0.4"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.byte-threshold",
+          "31457280"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.detect-times",
+          "10"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.grpc-thread-cpu-overload-threshold-ratio",
+          "0.5"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.qps-threshold",
+          "3000"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.region-cpu-overload-threshold-ratio",
+          "0.25"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.sample-num",
+          "20"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.sample-threshold",
+          "100"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.split-balance-score",
+          "0.8"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.split-contained-score",
+          "0.5"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.unified-read-pool-thread-cpu-overload-threshold-ratio",
+          "0.4"
+        ]
+      ],
+      "hot_regions_after": []
+    },
+    "tikv_count": 3,
+    "migration_strategy": "none",
+    "old_order_read_pct": 0.0,
+    "migration_batch_size": null,
+    "migration": null,
+    "early_exit": false,
+    "merge_slots": false,
+    "slot_probe": "lock",
+    "isolation": "default",
+    "hot_item_stock_left": {
+      "item": 48748,
+      "total": 11999974545,
+      "nonzero_slots": null,
+      "initial": 12000000000
+    },
+    "throttle_result": null,
+    "variant_setup": {
+      "variant": "p1",
+      "slots": null,
+      "hot_items": null,
+      "order_id_batch": 50,
+      "arrival_rate": 0.0,
+      "queue_size": null,
+      "throttle": null,
+      "prepare_seconds": null
+    },
+    "client_timeout_seconds": 15.0,
+    "concurrency": 64,
+    "warehouse_mode": "single-warehouse",
+    "theta": 0.9,
+    "hot_item": false,
+    "inventory_mode": "performance",
+    "resource_limits": {
+      "cpus": 22.0,
+      "memory_bytes": 73014444032
+    },
+    "theoretical_selection": {
+      "rank1_pct": 4.505990589609496,
+      "top100_pct": 28.958787085480257
+    },
+    "warmup": {
+      "seconds": 30,
+      "tps": 752.0,
+      "success": 22560,
+      "failed": 2,
+      "drained_requests": 64,
+      "new_order_success": 11264,
+      "payment_success": 11296,
+      "old_order_success": 0,
+      "p50_ms": 10.567532999630203,
+      "p95_ms": 523.4243799995966,
+      "p99_ms": 745.8836249998058,
+      "abort_pct": 0.008864462370357238,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "unserved_at_deadline": 0,
+      "queue_wait_mean_ms": null,
+      "queue_wait_p99_ms": null,
+      "out_of_stock_pct": 0.0,
+      "retry_pct": 0.7667759950359011,
+      "retry_attempts": 266,
+      "error_counts": {
+        "timeout": 0,
+        "deadlock": 268,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "failure_counts": {
+        "timeout": 0,
+        "deadlock": 2,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "request_error_pct": {
+        "timeout": 0.0,
+        "deadlock": 0.7667759950359011,
+        "write_conflict": 0.0
+      },
+      "rank_draws": 33672,
+      "observed_rank1_pct": 4.534925160370634,
+      "observed_top100_pct": 28.905321929199335,
+      "out_of_stock_all": 0,
+      "unknown_commits_all": 0,
+      "slot_attempts": null,
+      "slot_attempts_per_item": null,
+      "early_exits": null,
+      "false_rejects": null,
+      "slot_merges": null,
+      "slot_merge_errors": null,
+      "read_migrated_p99_ms": null,
+      "read_clean_p99_ms": null,
+      "migrated_on_demand": null,
+      "migration_conflicts": null
+    },
+    "measurement": {
+      "seconds": 60,
+      "tps": 749.2,
+      "success": 44952,
+      "failed": 13,
+      "drained_requests": 64,
+      "new_order_success": 22454,
+      "payment_success": 22498,
+      "old_order_success": 0,
+      "p50_ms": 10.51275500049087,
+      "p95_ms": 519.6156199999677,
+      "p99_ms": 750.7308799995371,
+      "abort_pct": 0.028911375514288892,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "unserved_at_deadline": 0,
+      "queue_wait_mean_ms": null,
+      "queue_wait_p99_ms": null,
+      "out_of_stock_pct": 0.0,
+      "retry_pct": 0.7161125319693095,
+      "retry_attempts": 580,
+      "error_counts": {
+        "timeout": 0,
+        "deadlock": 593,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "failure_counts": {
+        "timeout": 0,
+        "deadlock": 13,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "request_error_pct": {
+        "timeout": 0.0,
+        "deadlock": 0.7161125319693095,
+        "write_conflict": 0.0
+      },
+      "rank_draws": 67268,
+      "observed_rank1_pct": 4.519236486888268,
+      "observed_top100_pct": 29.443420348456918,
+      "out_of_stock_all": 0,
+      "unknown_commits_all": 0,
+      "slot_attempts": null,
+      "slot_attempts_per_item": null,
+      "early_exits": null,
+      "false_rejects": null,
+      "slot_merges": null,
+      "slot_merge_errors": null,
+      "read_migrated_p99_ms": null,
+      "read_clean_p99_ms": null,
+      "migrated_on_demand": null,
+      "migration_conflicts": null
+    },
+    "lock_wait_ms": 3374239,
+    "server_deadlocks": null,
+    "container_cpu_pct": {
+      "pd": 18.242172643399616,
+      "tidb": 334.6562223211023,
+      "tikv1": 154.20427762565095,
+      "tikv2": 158.40363389453935,
+      "tikv3": 104.76987605432888
+    },
+    "loadgen_cpu_pct": 52.85148558176078,
+    "resource_warnings": [],
+    "validation": {
+      "status": "VALID",
+      "rules": {
+        "nonnegative": true,
+        "reconciliation": true,
+        "idempotency": true
+      },
+      "errors": {
+        "nonnegative": [],
+        "reconciliation": [],
+        "idempotency": []
+      },
+      "committed_orders": 33842,
+      "tagged_rows": {
+        "orders": 33842,
+        "order_line": 100822
+      },
+      "doc_check": {
+        "violations": 0,
+        "sample": []
+      },
+      "protocol_errors": []
+    },
+    "tps_series": {
+      "warmup": [
+        1003,
+        736,
+        893,
+        691,
+        689,
+        872,
+        724,
+        558,
+        679,
+        798,
+        737,
+        810,
+        647,
+        822,
+        822,
+        592,
+        933,
+        797,
+        612,
+        913,
+        765,
+        642,
+        730,
+        630,
+        780,
+        655,
+        765,
+        742,
+        778,
+        745
+      ],
+      "measurement": [
+        1151,
+        724,
+        814,
+        754,
+        581,
+        809,
+        793,
+        693,
+        651,
+        814,
+        830,
+        740,
+        658,
+        813,
+        771,
+        628,
+        621,
+        877,
+        627,
+        1017,
+        688,
+        786,
+        670,
+        833,
+        872,
+        765,
+        600,
+        691,
+        846,
+        710,
+        813,
+        799,
+        783,
+        849,
+        860,
+        636,
+        632,
+        723,
+        570,
+        761,
+        768,
+        793,
+        636,
+        625,
+        693,
+        837,
+        820,
+        680,
+        763,
+        777,
+        697,
+        642,
+        672,
+        719,
+        623,
+        844,
+        855,
+        732,
+        733,
+        790
+      ]
+    },
+    "p99_series": {
+      "warmup": [
+        417.3369130003266,
+        694.7822800002541,
+        594.3157729998347,
+        560.37261199981,
+        801.2853860000178,
+        650.1845740003773,
+        979.150627999843,
+        689.4444279996605,
+        1126.5598590007357,
+        728.5083589995338,
+        697.026453000035,
+        552.7917629997319,
+        805.791197999497,
+        834.033250000175,
+        583.0730569996376,
+        1099.0975079994314,
+        867.4583669999265,
+        555.3829229993426,
+        887.3244830001568,
+        640.1886719995673,
+        637.7580960006526,
+        705.3701730001194,
+        951.2540050000098,
+        745.7532190001075,
+        886.6302730002644,
+        772.831313000097,
+        701.518949000274,
+        734.634491000179,
+        869.2469229999915,
+        616.2597860002279
+      ],
+      "measurement": [
+        514.5907469996018,
+        690.932874000282,
+        684.6581839999999,
+        502.65275099991413,
+        807.8495690006093,
+        913.9316290002171,
+        578.2994669998516,
+        784.723675999885,
+        687.5879540002643,
+        614.5867109999017,
+        501.2021869997625,
+        771.4418729992758,
+        704.5482690000426,
+        963.8503950000086,
+        627.6086280004165,
+        861.1079689999315,
+        1333.627713000169,
+        865.8910459998879,
+        836.1668449997524,
+        572.4829709997721,
+        904.281310999977,
+        692.8232910004226,
+        771.9238950003273,
+        533.1046239998614,
+        556.4793379999173,
+        539.941252999597,
+        888.6633849997452,
+        743.6505729992859,
+        985.8075139991342,
+        819.0202639998461,
+        561.578886999996,
+        562.5619069996901,
+        710.8354769998186,
+        743.6733470003674,
+        476.9003499995961,
+        889.746169999853,
+        741.2921309996818,
+        776.3200919998781,
+        861.7029770002773,
+        560.2365309996458,
+        624.0583489998244,
+        758.7830190004752,
+        868.056692999744,
+        728.9538439999887,
+        610.0981439994939,
+        667.9613059995972,
+        643.5463950001576,
+        661.0465320000003,
+        754.8495239998374,
+        578.1077949995961,
+        779.4758099998944,
+        876.7213740002262,
+        675.329504999354,
+        932.0541199995205,
+        775.9298189994297,
+        673.1946790005168,
+        643.7673079999513,
+        729.5040889994198,
+        1047.5548800004617,
+        621.6599869994752
+      ]
+    },
+    "warmup_stability": {
+      "window_seconds": 10,
+      "warmup_tail_tps": 743.5,
+      "measurement_head_tps": 773.5,
+      "drift_pct": 4.034969737726967
+    }
+  },
+  {
+    "schema_version": 5,
+    "run_id": "14a28a9bf924479b925f1e352a312baa",
+    "engine": "tidb",
+    "version": "8.0.11-TiDB-v8.5.7",
+    "label": "scaling",
+    "repetition": 2,
+    "seed": 2026,
+    "idempotency": true,
+    "variant": "p1",
+    "slots": null,
+    "hot_items": null,
+    "order_id_batch": 50,
+    "arrival_rate": 0.0,
+    "lock_order": false,
+    "nowait": false,
+    "txn_mode": "default",
+    "mongo_design": "a",
+    "stored_procedure": false,
+    "placement": "spread",
+    "placement_scope": "stock",
+    "orders_key": "composite",
+    "order_warehouses": [
+      1,
+      1
+    ],
+    "warehouse_groups": 3,
+    "placement_result": {
+      "layout": "spread",
+      "scope": "stock",
+      "stores": [
+        1,
+        4,
+        5
+      ],
+      "replicas": 3,
+      "previous_schedule": {
+        "leader-schedule-limit": 4,
+        "region-schedule-limit": 2048,
+        "merge-schedule-limit": 8,
+        "hot-region-schedule-limit": 4
+      },
+      "tables": {
+        "stock": {
+          "1": 7,
+          "4": 4,
+          "5": 4
+        }
+      },
+      "load_base_split": [
+        [
+          "10.20.1.187:20160",
+          "split.byte-threshold",
+          "31457280"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.detect-times",
+          "10"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.grpc-thread-cpu-overload-threshold-ratio",
+          "0.5"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.qps-threshold",
+          "3000"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.region-cpu-overload-threshold-ratio",
+          "0.25"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.sample-num",
+          "20"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.sample-threshold",
+          "100"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.split-balance-score",
+          "0.8"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.split-contained-score",
+          "0.5"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.unified-read-pool-thread-cpu-overload-threshold-ratio",
+          "0.4"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.byte-threshold",
+          "31457280"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.detect-times",
+          "10"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.grpc-thread-cpu-overload-threshold-ratio",
+          "0.5"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.qps-threshold",
+          "3000"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.region-cpu-overload-threshold-ratio",
+          "0.25"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.sample-num",
+          "20"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.sample-threshold",
+          "100"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.split-balance-score",
+          "0.8"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.split-contained-score",
+          "0.5"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.unified-read-pool-thread-cpu-overload-threshold-ratio",
+          "0.4"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.byte-threshold",
+          "31457280"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.detect-times",
+          "10"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.grpc-thread-cpu-overload-threshold-ratio",
+          "0.5"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.qps-threshold",
+          "3000"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.region-cpu-overload-threshold-ratio",
+          "0.25"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.sample-num",
+          "20"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.sample-threshold",
+          "100"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.split-balance-score",
+          "0.8"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.split-contained-score",
+          "0.5"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.unified-read-pool-thread-cpu-overload-threshold-ratio",
+          "0.4"
+        ]
+      ],
+      "hot_regions_after": [
+        {
+          "TABLE_NAME": "item",
+          "TYPE": "read",
+          "MAX_HOT_DEGREE": 18,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 55292
+        },
+        {
+          "TABLE_NAME": "orders",
+          "TYPE": "read",
+          "MAX_HOT_DEGREE": 21,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 0
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "read",
+          "MAX_HOT_DEGREE": 18,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 0
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 10161
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 10182
+        },
+        {
+          "TABLE_NAME": "stock",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 287220
+        },
+        {
+          "TABLE_NAME": "orders",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 393485
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 10108
+        },
+        {
+          "TABLE_NAME": "stock",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 4,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 224744
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 4,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 11206
+        },
+        {
+          "TABLE_NAME": "stock",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 4,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 365254
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 4,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 11297
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 8972
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 10167
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 4,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 11315
+        },
+        {
+          "TABLE_NAME": "customer",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 97682
+        },
+        {
+          "TABLE_NAME": "customer",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 155170
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 210140
+        },
+        {
+          "TABLE_NAME": "orders",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 3,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 178749
+        },
+        {
+          "TABLE_NAME": "order_line",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 4,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 208902
+        }
+      ]
+    },
+    "tikv_count": 3,
+    "migration_strategy": "none",
+    "old_order_read_pct": 0.0,
+    "migration_batch_size": null,
+    "migration": null,
+    "early_exit": false,
+    "merge_slots": false,
+    "slot_probe": "lock",
+    "isolation": "default",
+    "hot_item_stock_left": {
+      "item": 48748,
+      "total": 11999974923,
+      "nonzero_slots": null,
+      "initial": 12000000000
+    },
+    "throttle_result": null,
+    "variant_setup": {
+      "variant": "p1",
+      "slots": null,
+      "hot_items": null,
+      "order_id_batch": 50,
+      "arrival_rate": 0.0,
+      "queue_size": null,
+      "throttle": null,
+      "prepare_seconds": null
+    },
+    "client_timeout_seconds": 15.0,
+    "concurrency": 64,
+    "warehouse_mode": "single-warehouse",
+    "theta": 0.9,
+    "hot_item": false,
+    "inventory_mode": "performance",
+    "resource_limits": {
+      "cpus": 22.0,
+      "memory_bytes": 73014444032
+    },
+    "theoretical_selection": {
+      "rank1_pct": 4.505990589609496,
+      "top100_pct": 28.958787085480257
+    },
+    "warmup": {
+      "seconds": 30,
+      "tps": 791.3,
+      "success": 23739,
+      "failed": 3,
+      "drained_requests": 64,
+      "new_order_success": 11856,
+      "payment_success": 11883,
+      "old_order_success": 0,
+      "p50_ms": 10.692673999983526,
+      "p95_ms": 494.83608300033666,
+      "p99_ms": 673.6822369994115,
+      "abort_pct": 0.012635835228708618,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "unserved_at_deadline": 0,
+      "queue_wait_mean_ms": null,
+      "queue_wait_p99_ms": null,
+      "out_of_stock_pct": 0.0,
+      "retry_pct": 0.7497262235700446,
+      "retry_attempts": 264,
+      "error_counts": {
+        "timeout": 0,
+        "deadlock": 267,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "failure_counts": {
+        "timeout": 0,
+        "deadlock": 3,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "request_error_pct": {
+        "timeout": 0.0,
+        "deadlock": 0.7497262235700446,
+        "write_conflict": 0.0
+      },
+      "rank_draws": 35639,
+      "observed_rank1_pct": 4.279020174527905,
+      "observed_top100_pct": 28.552989702292432,
+      "out_of_stock_all": 0,
+      "unknown_commits_all": 0,
+      "slot_attempts": null,
+      "slot_attempts_per_item": null,
+      "early_exits": null,
+      "false_rejects": null,
+      "slot_merges": null,
+      "slot_merge_errors": null,
+      "read_migrated_p99_ms": null,
+      "read_clean_p99_ms": null,
+      "migrated_on_demand": null,
+      "migration_conflicts": null
+    },
+    "measurement": {
+      "seconds": 60,
+      "tps": 717.5833333333334,
+      "success": 43055,
+      "failed": 9,
+      "drained_requests": 64,
+      "new_order_success": 21512,
+      "payment_success": 21543,
+      "old_order_success": 0,
+      "p50_ms": 10.789499000566138,
+      "p95_ms": 538.0839230001584,
+      "p99_ms": 753.4237689997099,
+      "abort_pct": 0.02089912688092142,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "unserved_at_deadline": 0,
+      "queue_wait_mean_ms": null,
+      "queue_wait_p99_ms": null,
+      "out_of_stock_pct": 0.0,
+      "retry_pct": 0.7872004458480402,
+      "retry_attempts": 512,
+      "error_counts": {
+        "timeout": 0,
+        "deadlock": 521,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "failure_counts": {
+        "timeout": 0,
+        "deadlock": 9,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "request_error_pct": {
+        "timeout": 0.0,
+        "deadlock": 0.7872004458480402,
+        "write_conflict": 0.0
+      },
+      "rank_draws": 65034,
+      "observed_rank1_pct": 4.602208075775748,
+      "observed_top100_pct": 29.433834609588832,
+      "out_of_stock_all": 0,
+      "unknown_commits_all": 0,
+      "slot_attempts": null,
+      "slot_attempts_per_item": null,
+      "early_exits": null,
+      "false_rejects": null,
+      "slot_merges": null,
+      "slot_merge_errors": null,
+      "read_migrated_p99_ms": null,
+      "read_clean_p99_ms": null,
+      "migrated_on_demand": null,
+      "migration_conflicts": null
+    },
+    "lock_wait_ms": 3391873,
+    "server_deadlocks": null,
+    "container_cpu_pct": {
+      "pd": 18.42734989442107,
+      "tidb": 340.11302444531475,
+      "tikv1": 170.7789702073705,
+      "tikv2": 199.398070384557,
+      "tikv3": 132.36007965458063
+    },
+    "loadgen_cpu_pct": 43.334280979972746,
+    "resource_warnings": [],
+    "validation": {
+      "status": "VALID",
+      "rules": {
+        "nonnegative": true,
+        "reconciliation": true,
+        "idempotency": true
+      },
+      "errors": {
+        "nonnegative": [],
+        "reconciliation": [],
+        "idempotency": []
+      },
+      "committed_orders": 33491,
+      "tagged_rows": {
+        "orders": 33491,
+        "order_line": 100539
+      },
+      "doc_check": {
+        "violations": 0,
+        "sample": []
+      },
+      "protocol_errors": []
+    },
+    "tps_series": {
+      "warmup": [
+        1151,
+        723,
+        693,
+        724,
+        803,
+        756,
+        825,
+        659,
+        745,
+        647,
+        763,
+        684,
+        917,
+        717,
+        986,
+        849,
+        758,
+        715,
+        635,
+        753,
+        775,
+        747,
+        1085,
+        911,
+        691,
+        1027,
+        690,
+        772,
+        753,
+        785
+      ],
+      "measurement": [
+        859,
+        636,
+        521,
+        882,
+        662,
+        681,
+        756,
+        686,
+        760,
+        781,
+        778,
+        885,
+        697,
+        766,
+        695,
+        694,
+        718,
+        730,
+        738,
+        714,
+        735,
+        728,
+        664,
+        735,
+        871,
+        726,
+        676,
+        674,
+        807,
+        744,
+        938,
+        760,
+        733,
+        681,
+        724,
+        823,
+        645,
+        696,
+        785,
+        780,
+        670,
+        644,
+        904,
+        596,
+        648,
+        721,
+        652,
+        702,
+        552,
+        657,
+        582,
+        598,
+        588,
+        851,
+        730,
+        738,
+        725,
+        581,
+        646,
+        706
+      ]
+    },
+    "p99_series": {
+      "warmup": [
+        499.94267400052195,
+        834.5938040001784,
+        858.9119049993315,
+        612.7286740002091,
+        618.3978800008845,
+        576.3583210000434,
+        595.4185489999873,
+        683.2660210002359,
+        911.0678819997702,
+        835.5948460002764,
+        904.650337000021,
+        809.0807739999946,
+        477.1725159998823,
+        649.0881999998237,
+        554.6182329999283,
+        542.7618310004618,
+        608.9523070004361,
+        607.9053839994231,
+        858.5246769998776,
+        1246.151655000176,
+        588.2147960001021,
+        803.8810120006019,
+        687.6400029996148,
+        600.8860839992849,
+        880.1866559997507,
+        487.63229599990154,
+        931.3120110000455,
+        638.8346129997444,
+        826.0756549998405,
+        558.7913379995371
+      ],
+      "measurement": [
+        595.9464900006424,
+        1034.2771000005087,
+        1027.1712619996833,
+        789.2968010000914,
+        674.5075859998906,
+        838.8512980000087,
+        794.8415159999058,
+        848.2691839999461,
+        531.4040330003991,
+        785.4599039992536,
+        863.8835760002621,
+        523.0631609992997,
+        682.5303020004867,
+        681.6240979997019,
+        696.9090150005286,
+        865.4098939996402,
+        640.9062049997374,
+        651.9262419997176,
+        777.8925949996847,
+        553.4260490003362,
+        696.9483060001949,
+        782.0819320004375,
+        684.4575860004625,
+        1045.943551000164,
+        752.9857720001019,
+        634.8697839994202,
+        577.3608919998878,
+        1015.6388240002343,
+        873.108411999965,
+        675.9203430001435,
+        600.2332250000109,
+        718.3884860005492,
+        758.1651530008457,
+        624.4799899995996,
+        653.3188650000739,
+        646.604448999824,
+        632.6971199996478,
+        800.9860949996437,
+        652.1714319997045,
+        1028.447122000216,
+        1081.1005730001852,
+        989.1039129997807,
+        726.943382999707,
+        739.976765999927,
+        1295.8349150003414,
+        754.4323709998935,
+        771.9593539995913,
+        585.7979760003218,
+        765.4474390001269,
+        874.964101999467,
+        1260.3159809996214,
+        1307.5532570001087,
+        758.0560699998387,
+        618.7593880003988,
+        656.6242150001926,
+        834.9366459997327,
+        628.8413350002884,
+        726.918360000127,
+        617.0067660004861,
+        700.8398710004258
+      ]
+    },
+    "warmup_stability": {
+      "window_seconds": 10,
+      "warmup_tail_tps": 773.5,
+      "measurement_head_tps": 721.0,
+      "drift_pct": -6.787330316742081
+    }
+  },
+  {
+    "schema_version": 5,
+    "run_id": "ed4af47b87874b678aad30f3c77ce708",
+    "engine": "tidb",
+    "version": "8.0.11-TiDB-v8.5.7",
+    "label": "scaling",
+    "repetition": 3,
+    "seed": 2026,
+    "idempotency": true,
+    "variant": "p1",
+    "slots": null,
+    "hot_items": null,
+    "order_id_batch": 50,
+    "arrival_rate": 0.0,
+    "lock_order": false,
+    "nowait": false,
+    "txn_mode": "default",
+    "mongo_design": "a",
+    "stored_procedure": false,
+    "placement": "spread",
+    "placement_scope": "stock",
+    "orders_key": "composite",
+    "order_warehouses": [
+      1,
+      1
+    ],
+    "warehouse_groups": 3,
+    "placement_result": {
+      "layout": "spread",
+      "scope": "stock",
+      "stores": [
+        1,
+        4,
+        5
+      ],
+      "replicas": 3,
+      "previous_schedule": {
+        "leader-schedule-limit": 4,
+        "region-schedule-limit": 2048,
+        "merge-schedule-limit": 8,
+        "hot-region-schedule-limit": 4
+      },
+      "tables": {
+        "stock": {
+          "1": 7,
+          "4": 4,
+          "5": 4
+        }
+      },
+      "load_base_split": [
+        [
+          "10.20.1.187:20160",
+          "split.byte-threshold",
+          "31457280"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.detect-times",
+          "10"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.grpc-thread-cpu-overload-threshold-ratio",
+          "0.5"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.qps-threshold",
+          "3000"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.region-cpu-overload-threshold-ratio",
+          "0.25"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.sample-num",
+          "20"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.sample-threshold",
+          "100"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.split-balance-score",
+          "0.8"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.split-contained-score",
+          "0.5"
+        ],
+        [
+          "10.20.1.187:20160",
+          "split.unified-read-pool-thread-cpu-overload-threshold-ratio",
+          "0.4"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.byte-threshold",
+          "31457280"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.detect-times",
+          "10"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.grpc-thread-cpu-overload-threshold-ratio",
+          "0.5"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.qps-threshold",
+          "3000"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.region-cpu-overload-threshold-ratio",
+          "0.25"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.sample-num",
+          "20"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.sample-threshold",
+          "100"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.split-balance-score",
+          "0.8"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.split-contained-score",
+          "0.5"
+        ],
+        [
+          "10.20.1.177:20160",
+          "split.unified-read-pool-thread-cpu-overload-threshold-ratio",
+          "0.4"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.byte-threshold",
+          "31457280"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.detect-times",
+          "10"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.grpc-thread-cpu-overload-threshold-ratio",
+          "0.5"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.qps-threshold",
+          "3000"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.region-cpu-overload-threshold-ratio",
+          "0.25"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.sample-num",
+          "20"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.sample-threshold",
+          "100"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.split-balance-score",
+          "0.8"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.split-contained-score",
+          "0.5"
+        ],
+        [
+          "10.20.1.210:20160",
+          "split.unified-read-pool-thread-cpu-overload-threshold-ratio",
+          "0.4"
+        ]
+      ],
+      "hot_regions_after": [
+        {
+          "TABLE_NAME": "item",
+          "TYPE": "read",
+          "MAX_HOT_DEGREE": 25,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 54296
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "read",
+          "MAX_HOT_DEGREE": 28,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 0
+        },
+        {
+          "TABLE_NAME": "orders",
+          "TYPE": "read",
+          "MAX_HOT_DEGREE": 31,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 0
+        },
+        {
+          "TABLE_NAME": "item",
+          "TYPE": "read",
+          "MAX_HOT_DEGREE": 23,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 45355
+        },
+        {
+          "TABLE_NAME": "customer",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 6,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 165012
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 210140
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 10167
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 10182
+        },
+        {
+          "TABLE_NAME": "customer",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 97682
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 9928
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 10161
+        },
+        {
+          "TABLE_NAME": "stock",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 305066
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 6,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 11536
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 9735
+        },
+        {
+          "TABLE_NAME": "stock",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 6,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 356293
+        },
+        {
+          "TABLE_NAME": "stock",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 6,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 217637
+        },
+        {
+          "TABLE_NAME": "order_line",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 6,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 315022
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 9622
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 9532
+        },
+        {
+          "TABLE_NAME": "history",
+          "TYPE": "write",
+          "MAX_HOT_DEGREE": 5,
+          "REGION_COUNT": 0,
+          "FLOW_BYTES": 10108
+        }
+      ]
+    },
+    "tikv_count": 3,
+    "migration_strategy": "none",
+    "old_order_read_pct": 0.0,
+    "migration_batch_size": null,
+    "migration": null,
+    "early_exit": false,
+    "merge_slots": false,
+    "slot_probe": "lock",
+    "isolation": "default",
+    "hot_item_stock_left": {
+      "item": 48748,
+      "total": 11999975332,
+      "nonzero_slots": null,
+      "initial": 12000000000
+    },
+    "throttle_result": null,
+    "variant_setup": {
+      "variant": "p1",
+      "slots": null,
+      "hot_items": null,
+      "order_id_batch": 50,
+      "arrival_rate": 0.0,
+      "queue_size": null,
+      "throttle": null,
+      "prepare_seconds": null
+    },
+    "client_timeout_seconds": 15.0,
+    "concurrency": 64,
+    "warehouse_mode": "single-warehouse",
+    "theta": 0.9,
+    "hot_item": false,
+    "inventory_mode": "performance",
+    "resource_limits": {
+      "cpus": 22.0,
+      "memory_bytes": 73014444032
+    },
+    "theoretical_selection": {
+      "rank1_pct": 4.505990589609496,
+      "top100_pct": 28.958787085480257
+    },
+    "warmup": {
+      "seconds": 30,
+      "tps": 734.8,
+      "success": 22044,
+      "failed": 5,
+      "drained_requests": 64,
+      "new_order_success": 11006,
+      "payment_success": 11038,
+      "old_order_success": 0,
+      "p50_ms": 11.071115999584435,
+      "p95_ms": 525.3197370002454,
+      "p99_ms": 758.2107040007031,
+      "abort_pct": 0.022676765386185314,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "unserved_at_deadline": 0,
+      "queue_wait_mean_ms": null,
+      "queue_wait_p99_ms": null,
+      "out_of_stock_pct": 0.0,
+      "retry_pct": 0.7347271985124042,
+      "retry_attempts": 239,
+      "error_counts": {
+        "timeout": 0,
+        "deadlock": 244,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "failure_counts": {
+        "timeout": 0,
+        "deadlock": 5,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "request_error_pct": {
+        "timeout": 0.0,
+        "deadlock": 0.7347271985124042,
+        "write_conflict": 0.0
+      },
+      "rank_draws": 33052,
+      "observed_rank1_pct": 4.435435072007746,
+      "observed_top100_pct": 29.35072007745371,
+      "out_of_stock_all": 0,
+      "unknown_commits_all": 0,
+      "slot_attempts": null,
+      "slot_attempts_per_item": null,
+      "early_exits": null,
+      "false_rejects": null,
+      "slot_merges": null,
+      "slot_merge_errors": null,
+      "read_migrated_p99_ms": null,
+      "read_clean_p99_ms": null,
+      "migrated_on_demand": null,
+      "migration_conflicts": null
+    },
+    "measurement": {
+      "seconds": 60,
+      "tps": 730.0333333333333,
+      "success": 43802,
+      "failed": 11,
+      "drained_requests": 64,
+      "new_order_success": 21878,
+      "payment_success": 21924,
+      "old_order_success": 0,
+      "p50_ms": 10.925366999799735,
+      "p95_ms": 532.2180149996711,
+      "p99_ms": 787.59960699972,
+      "abort_pct": 0.025106703489831784,
+      "rejected": 0,
+      "rejected_pct": 0.0,
+      "unserved_at_deadline": 0,
+      "queue_wait_mean_ms": null,
+      "queue_wait_p99_ms": null,
+      "out_of_stock_pct": 0.0,
+      "retry_pct": 0.7920023737246936,
+      "retry_attempts": 563,
+      "error_counts": {
+        "timeout": 0,
+        "deadlock": 574,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "failure_counts": {
+        "timeout": 0,
+        "deadlock": 11,
+        "write_conflict": 0,
+        "connection": 0,
+        "duplicate_key": 0,
+        "transaction_abort": 0,
+        "database_error": 0,
+        "application_error": 0,
+        "out_of_stock": 0,
+        "unknown_commit": 0,
+        "busy": 0,
+        "lock_nowait": 0
+      },
+      "request_error_pct": {
+        "timeout": 0.0,
+        "deadlock": 0.7920023737246936,
+        "write_conflict": 0.0
+      },
+      "rank_draws": 65836,
+      "observed_rank1_pct": 4.4884257852846465,
+      "observed_top100_pct": 28.962877453065193,
+      "out_of_stock_all": 0,
+      "unknown_commits_all": 0,
+      "slot_attempts": null,
+      "slot_attempts_per_item": null,
+      "early_exits": null,
+      "false_rejects": null,
+      "slot_merges": null,
+      "slot_merge_errors": null,
+      "read_migrated_p99_ms": null,
+      "read_clean_p99_ms": null,
+      "migrated_on_demand": null,
+      "migration_conflicts": null
+    },
+    "lock_wait_ms": 3375734,
+    "server_deadlocks": null,
+    "container_cpu_pct": {
+      "pd": 18.254512718052123,
+      "tidb": 327.76280918264285,
+      "tikv1": 225.1972520869848,
+      "tikv2": 222.29299857182698,
+      "tikv3": 192.32989688979148
+    },
+    "loadgen_cpu_pct": 45.81706431283102,
+    "resource_warnings": [],
+    "validation": {
+      "status": "VALID",
+      "rules": {
+        "nonnegative": true,
+        "reconciliation": true,
+        "idempotency": true
+      },
+      "errors": {
+        "nonnegative": [],
+        "reconciliation": [],
+        "idempotency": []
+      },
+      "committed_orders": 33006,
+      "tagged_rows": {
+        "orders": 33006,
+        "order_line": 98747
+      },
+      "doc_check": {
+        "violations": 0,
+        "sample": []
+      },
+      "protocol_errors": []
+    },
+    "tps_series": {
+      "warmup": [
+        1032,
+        730,
+        589,
+        857,
+        674,
+        667,
+        645,
+        563,
+        668,
+        745,
+        920,
+        858,
+        786,
+        824,
+        710,
+        607,
+        583,
+        707,
+        751,
+        769,
+        728,
+        672,
+        701,
+        837,
+        809,
+        770,
+        623,
+        745,
+        643,
+        831
+      ],
+      "measurement": [
+        1073,
+        648,
+        705,
+        653,
+        767,
+        699,
+        627,
+        624,
+        850,
+        737,
+        784,
+        621,
+        743,
+        733,
+        642,
+        567,
+        560,
+        857,
+        644,
+        872,
+        603,
+        662,
+        685,
+        870,
+        702,
+        758,
+        803,
+        738,
+        752,
+        668,
+        797,
+        767,
+        819,
+        869,
+        707,
+        778,
+        857,
+        766,
+        751,
+        825,
+        753,
+        764,
+        835,
+        752,
+        690,
+        631,
+        783,
+        709,
+        680,
+        614,
+        677,
+        633,
+        864,
+        698,
+        794,
+        669,
+        562,
+        831,
+        703,
+        577
+      ]
+    },
+    "p99_series": {
+      "warmup": [
+        459.43810799963103,
+        648.7786880006752,
+        907.1953729999223,
+        618.3509480006251,
+        871.0641529996792,
+        853.00246099996,
+        1020.7064099995478,
+        1048.2961580000847,
+        983.3964449999257,
+        642.5145529992733,
+        611.2150339995424,
+        558.5095930000534,
+        536.9880250000278,
+        617.6131059992258,
+        943.0140810000012,
+        700.1655599997321,
+        1133.4727019993807,
+        759.3190950001372,
+        783.5104260002481,
+        821.5261270006522,
+        867.5640900000872,
+        801.4442040002905,
+        734.098881999671,
+        668.1407619998936,
+        525.7213209997644,
+        554.9490620005599,
+        705.7584559997849,
+        708.1867320002857,
+        813.3343459994649,
+        683.5938300000635
+      ],
+      "measurement": [
+        485.77973100054805,
+        755.2264800006014,
+        818.7203540001065,
+        1205.04935200006,
+        873.9541600007215,
+        673.5920080000142,
+        936.5769609994459,
+        1262.5091930003691,
+        1109.9226370006363,
+        717.2365869992063,
+        597.825886999999,
+        741.3397439995606,
+        691.7368150006951,
+        850.8043689998885,
+        1041.4250020003237,
+        940.640200999951,
+        2039.608751999367,
+        864.1562320008234,
+        799.50264099989,
+        813.7137189996793,
+        1143.9426079996338,
+        1180.796000000555,
+        809.058047999315,
+        585.6352609998794,
+        700.3282160003437,
+        626.7525230005049,
+        609.621782999966,
+        881.233641000108,
+        608.6641619995135,
+        1211.4676620003593,
+        920.0215239998215,
+        602.2601920003581,
+        789.0892710001935,
+        623.4748010001567,
+        580.2967910003645,
+        555.0232980003784,
+        609.6062659999006,
+        532.2415660002662,
+        580.4059950005467,
+        605.1535460001105,
+        649.2863829998896,
+        577.8651399996306,
+        725.3208399997675,
+        721.8657190005615,
+        681.5418119995229,
+        703.0893279998054,
+        1064.1363440008718,
+        720.8589650008435,
+        881.5648949994284,
+        906.9742140000017,
+        672.507172999758,
+        1108.7960029999522,
+        614.1170990003957,
+        608.7692949995471,
+        746.1861339997995,
+        929.734020000069,
+        1087.7053060003163,
+        791.0437430000457,
+        815.8047280003302,
+        628.0439199999819
+      ]
+    },
+    "warmup_stability": {
+      "window_seconds": 10,
+      "warmup_tail_tps": 736.5,
+      "measurement_head_tps": 702.0,
+      "drift_pct": -4.684317718940937
+    }
+  }
+]
