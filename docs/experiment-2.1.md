@@ -39,16 +39,6 @@ Số liệu thiếu biểu diễn bằng `null` cả trong JSON và CSV. Giá tr
 
 Sau khi cài theo README, chạy CLI từ checkout dự án. Manifest có Git commit khi checkout này là gốc Git. Với thư mục chưa có commit riêng, trường đó là `null` và các hash mã nguồn vẫn xác định nội dung đã chạy.
 
-## Trạng thái kiểm chứng
+## Kết quả
 
-Kiểm chứng cục bộ ngày 18/11/2026 dùng Windows x86_64, Python 3.13.0, Docker Desktop với Engine Linux amd64 29.8.0 và Compose 5.5.1.
-
-| Kiểm tra | Kết quả |
-| --- | --- |
-| `python -m pytest -m 'not integration' -q` | 10 PASS. Kiểm cú pháp Bash, ba tệp Compose, build wheel và kiểm tra skill cũng PASS. |
-| MySQL 8.4.8 | 3 integration PASS, gồm smoke VALID `b1510ecbc43d493f98be4da8827ac933`. |
-| MongoDB 8.0.20 | 2 integration PASS, gồm smoke VALID `30d71380e92249868754022133719c4f`. Bài đối chứng mất request ID được thêm sau lượt MongoDB này và còn NOT TESTED trên MongoDB. |
-| TiDB, PD và ba TiKV v8.5.7 | 3 integration PASS, gồm smoke VALID `75144903d85643538c30970f550e8402`. PD báo ba TiKV Up và replica count 1. Smoke quan sát 18 Region history và 1 Region stock, với các leader trên cùng một store tại thời điểm lấy mẫu. |
-| MySQL baseline W=10, 8 client, θ=0, uniform | Nạp và đếm đủ 9 bảng gồm 1.000.000 dòng stock, 300.000 đơn cơ sở, 90.000 new_order và 2.998.678 order_line. Ba lần lặp 30 giây warmup + 60 giây đo đều VALID. Run ID lần lượt là `e4fad7967b064bdeb8d19966f2e76b1d`, `cd61db467f0d44f0b63fd13a791fd613`, `a33052cddf24406f9693aaee0a6836a6`. |
-
-Đầu ra thực đo ở `results/<run_id>/` trong checkout đã chạy. Các lượt trên xác nhận đường chạy cục bộ. Nghiệm thu trên VM Ubuntu 24.04/Python 3.12, điểm baseline single-warehouse và mức 256 client còn NOT TESTED. Dùng quy trình trong README để tự chạy trên máy đo.
+Kết quả đo mốc nền và các kiểm tra trên AWS: [acceptance-2.1.md](acceptance-2.1.md).

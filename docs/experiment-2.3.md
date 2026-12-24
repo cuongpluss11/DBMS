@@ -1,6 +1,6 @@
 # Thực nghiệm 2.3 (TiDB: thêm máy có cứu được Flash-sale không?)
 
-Tài liệu mô tả cách chạy từng nhóm thí nghiệm và kết quả đo trên AWS. Dữ liệu gốc ở [`results/official/2.3-aws/`](../results/official/2.3-aws/). Đối chiếu với `Btl_final.docx` (mục 2.3 và 2.3.1 trùng bản chốt `bao_cao_DBMS_ban_chot.docx`; hai bản chỉ khác một câu ở 2.5). Khác biệt: xem phần "mục 2.3" của `docs/assumptions.md`. Đã đo nhóm A, B, C, D, E.a, hệ số tăng tốc, mốc MySQL-chỉnh và nhóm R (chi phí replication); **chưa làm** E.b (async commit/1PC), E.c và E.d.
+Tài liệu mô tả cách chạy từng nhóm thí nghiệm và kết quả đo trên AWS. Dữ liệu gốc ở [`results/official/2.3-aws/`](../results/official/2.3-aws/). Các quyết định thiết kế: xem phần "mục 2.3" của `docs/assumptions.md`. Đã đo nhóm A, B, C, D, E.a, hệ số tăng tốc, mốc MySQL-chỉnh và nhóm R (chi phí replication); **không đo** E.b (async commit/1PC), E.c và E.d.
 
 ## Nhóm → cách chạy
 
@@ -17,7 +17,7 @@ Tài liệu mô tả cách chạy từng nhóm thí nghiệm và kết quả đo
 
 Mọi điểm đều chạy ba luật tồn kho và đối soát của đề; đơn nhiều kho đối soát theo `ol_supply_w_id`.
 
-## Cấu hình hạ tầng đo chính thức của 2.3 (đã chốt 2026-11-21)
+## Cấu hình hạ tầng đo chính thức của 2.3 (2026-11-21)
 
 TiDB server **c6i.4xlarge** (16 vCPU/32 GiB) dùng chung cho cụm 1 và 3 TiKV (smoke cho thấy 4 vCPU nghẽn ở tầng SQL), PD c6i.large, TiKV m6i.large (nếu AWS hết capacity m6i.large ở us-east-1c thì dùng loại khác nhưng **cùng loại ở cả hai cụm** và ghi vào báo cáo), máy tải c6i.4xlarge (`FLASHSALE_LOADGEN_CPUS=16`). Tổng cụm TiDB: 20 vCPU/44 GiB (1 TiKV) và 24 vCPU/60 GiB (3 TiKV); `FLASHSALE_REMOTE_BUDGET_*` đặt theo đúng tổng đó. Quota vCPU 64 đủ: `tidb3` dùng 16 + 2 + 16 + 6 + 2 = 42; MySQL (`m6i.8xlarge` 32) + máy tải 16 = 48.
 
@@ -79,24 +79,24 @@ Chỉ TiDB. Trước warmup của mỗi lượt (ngoài thời gian đo): chia `
 
 (TPS trung vị, p99 ms.) `group` nhanh nhất khi đơn chỉ chạm một kho (+29% so với `none`) nhưng mất lợi thế khi đơn trải 2–4 kho; chênh lệch giữa `none`, `spread` ở 2–4 kho nằm trong nhiễu giữa các lần lặp (min–max chồng nhau), nên chưa kết luận được ngoài mô thức trên. Điểm `e-spread-k3-4` đã đo lại sau khi sửa lỗi PD HTTP 500 (bản cũ nằm ngoài kết quả).
 
-## Đã kiểm thử / chưa kiểm thử
+## Chạy thử trước khi đo và giới hạn
 
-- Unit test với PD và TiDB giả lập (`tests/test_scaling.py`; toàn bộ 75 test không cần DBMS PASS). Đơn nhiều kho trên MySQL 8.4.8 thật (Docker máy dev, sơ bộ): smoke 1, 2 và 3–4 kho/đơn đều VALID với hết hàng thực.
-- **Smoke trên TiDB v8.5.7 thật, AWS 2026-11-21 (sơ bộ, 1 lần lặp, 10 s + 20 s; stack `tidb1` với TiKV `c6i.xlarge` thay cho `m6i.large` vì AWS hết capacity m6i.large/m5.large ở us-east-1c; đã `terraform destroy`):**
+- Unit test với PD và TiDB giả lập (`tests/test_scaling.py`; toàn bộ 75 test không cần DBMS PASS). Đơn nhiều kho trên MySQL 8.4.8 thật (Docker): smoke 1, 2 và 3–4 kho/đơn đều VALID với hết hàng thực.
+- **Smoke trên TiDB v8.5.7 thật, AWS 2026-11-21 (1 lần lặp, 10 s + 20 s; stack `tidb1` với TiKV `c6i.xlarge` thay cho `m6i.large` vì AWS hết capacity m6i.large/m5.large ở us-east-1c; đã `terraform destroy`):**
   - Dataset W = 12 nạp được (1,2 triệu dòng stock). Nhóm A với `--placement spread` VALID (≈1.100 TPS; `tidb_cpu_100pct_of_limit`: TiDB server 4 vCPU là nút thắt như 2.1).
   - Phát hiện và đã sửa: bảng lớn tự tách Region theo kích thước (13 Region thay vì 12) nên cách đếm Region ban đầu sai; nay giải mã `START_KEY` (`t_<id>_r_` + `03` + 8 byte đã lật bit dấu cho mỗi cột khóa) để ánh xạ mọi Region về kho và kiểm tra ranh giới tách có thật.
   - PD HTTP API xác nhận trên PD thật: `GET /stores`, `/config/replicate`, `/config/schedule`, `/schedulers`; tạm dừng 3 scheduler và đặt bốn giới hạn lập lịch về 0 rồi khôi phục (đã đọc lại: không scheduler nào còn tạm dừng, các giới hạn về 4, 2048, 4, 8, nên `delay: 0` tiếp tục được scheduler); `POST /operators` nhận đúng tên trường `name`, `region_id`, `to_store_id` (thiếu thì báo "missing store id", tên lạ thì "unknown operator", chuyển về chính leader hiện tại thì "no operator step is built").
   - `SPLIT TABLE ... BY (w, 0, ...)` (đủ cột khóa) hoạt động trên `stock`, `district`, `customer`, `new_order`, `order_line` (phạm vi `all`).
   - Nhóm D: `AUTO_RANDOM` (mặc định 5 bit shard, `o_seq` ngẫu nhiên) và `AUTO_INCREMENT` (`o_seq` tuần tự) cho `orders` đều VALID; `orders` không bị tách theo kho khi dùng `o_seq`; cấu hình Load Base Split (`split.*`) ghi được vào bằng chứng (đã sửa lỗi pymysql định dạng `%` làm trống trường này); `commit_options` ghi vào manifest.
-- **Smoke trên cụm 3 TiKV thật (stack `tidb3`, AWS 2026-11-21, sơ bộ, 1 lần lặp, 10 s + 20 s, TiKV `c6i.xlarge` ×3; đã `terraform destroy`):** việc chuyển leader giữa nhiều TiKV bằng `transfer-peer` (một bản sao) **hoạt động trên PD thật** và `SHOW TABLE REGIONS` xác nhận đúng:
+- **Smoke trên cụm 3 TiKV thật (stack `tidb3`, AWS 2026-11-21, 1 lần lặp, 10 s + 20 s, TiKV `c6i.xlarge` ×3; đã `terraform destroy`):** việc chuyển leader giữa nhiều TiKV bằng `transfer-peer` (một bản sao) **hoạt động trên PD thật** và `SHOW TABLE REGIONS` xác nhận đúng:
   - A với `--placement spread`: `stock` 13 Region về 3 TiKV (5/4/4), VALID.
   - E.a, đơn 3–4 kho, `--placement group --placement-scope all`: 6 bảng, mỗi bảng 4/4/4 Region lên ba TiKV (nhóm 4 kho cùng một TiKV), VALID; `--placement spread`: cũng 4/4/4 (các kho trong nhóm bị tách ra các TiKV), VALID.
   - C, P2 N=9 với `--placement spread`: `stock_slot` 46 Region rải 16/15/15 lên ba TiKV, VALID.
   - Sau cả bốn lượt PD trở lại đúng cấu hình ban đầu (không scheduler nào tạm dừng; giới hạn 4, 2048, 4, 8).
-  - **Lưu ý quan trọng cho kết luận 2.3:** ở cả bốn điểm máy chủ TiDB (4 vCPU) chạm 100% CPU (`tidb_cpu_100pct_of_limit`) trong khi mỗi TiKV chỉ 55–141% trên 400%; TPS ≈ 800–1.000 gần như không đổi giữa 1 và 3 TiKV (1.100 ở cụm 1 TiKV, 1.000 ở cụm 3 TiKV, hai cấu hình khác lần chạy và TiKV nên chỉ tham khảo). Nghĩa là với TiDB server 4 vCPU hệ số tăng tốc sẽ ≈ 1 vì tầng SQL là nút thắt, không phải vì điểm nóng: đúng điều biên bản bàn giao đã chốt ("cách A": ở 2.3 dùng TiDB server cỡ đủ lớn, dùng chung cho cụm 1 và 3 TiKV, và ghi thành khác biệt). **Cần nâng `tidb_instance_type` (ví dụ c6i.4xlarge hoặc 8xlarge) trước khi đo hệ số tăng tốc chính thức**, và dùng cùng cỡ ở cả hai cụm.
+  - **Lưu ý quan trọng cho kết luận 2.3:** ở cả bốn điểm máy chủ TiDB (4 vCPU) chạm 100% CPU (`tidb_cpu_100pct_of_limit`) trong khi mỗi TiKV chỉ 55–141% trên 400%; TPS ≈ 800–1.000 gần như không đổi giữa 1 và 3 TiKV (1.100 ở cụm 1 TiKV, 1.000 ở cụm 3 TiKV, hai cấu hình khác lần chạy và TiKV nên chỉ tham khảo). Nghĩa là với TiDB server 4 vCPU hệ số tăng tốc sẽ ≈ 1 vì tầng SQL là nút thắt, không phải vì điểm nóng. Vì vậy các lượt đo chính thức nâng TiDB server lên `c6i.4xlarge` và dùng cùng cỡ ở cả hai cụm.
 - **Cập nhật 2026-11-23:** hệ số tăng tốc và nhóm A–C đã đo 3 lần lặp ở cả hai cụm (1 và 3 TiKV), nhóm E.a ở cụm 3 TiKV, đều với TiDB server c6i.4xlarge (xem các mục kết quả bên dưới); nhóm R đã đo (mục "Nhóm R"). **Chưa kiểm:** tác động riêng của chuyển leader lên TPS.
-- Bài học hạ tầng: ở us-east-1c `m6i.large`, `m5.large` rồi cả `c6i.xlarge` đã hết capacity vào các thời điểm khác nhau (terraform thử lại tối đa 25 lần rồi báo lỗi; apply lại thì tạo nốt được; dry-run không phát hiện; xem lỗi bằng CloudTrail `RunInstances`); đĩa dữ liệu gắn trễ làm bootstrap PD lỗi sau 300 s (chạy lại `/var/lib/cloud/instance/scripts/part-001`); lỗi `env.sh` rỗng của `aws-tidb-up.sh` vẫn còn (viết tay).
-- **Chưa làm (Tầng 2/3):** E.b/E.c (async commit, 1PC, độ phân tán), E.d, tùy chọn độ trễ mạng (nhóm R đã đo), MongoDB chia shard, thêm TiKV khi đang chạy.
+- Lưu ý khi dựng hạ tầng: ở us-east-1c `m6i.large`, `m5.large` rồi cả `c6i.xlarge` đã hết capacity vào các thời điểm khác nhau (terraform thử lại tối đa 25 lần rồi báo lỗi; apply lại thì tạo nốt được; dry-run không phát hiện; xem lỗi bằng CloudTrail `RunInstances`); đĩa dữ liệu gắn trễ làm bootstrap PD lỗi sau 300 s (chạy lại `/var/lib/cloud/instance/scripts/part-001`); lỗi `env.sh` rỗng của `aws-tidb-up.sh` vẫn còn (viết tay).
+- **Giới hạn, không đo:** E.b/E.c (async commit, 1PC, độ phân tán), E.d, tùy chọn độ trễ mạng (nhóm R đã đo), MongoDB chia shard, thêm TiKV khi đang chạy.
 
 ## Kết quả đo chính thức: MySQL hai cỡ vCPU (AWS, 2026-11-22)
 
@@ -119,7 +119,7 @@ Chỉ TiDB. Trước warmup của mỗi lượt (ngoài thời gian đo): chia `
 
 `results/official/2.3-aws/tidb3-R/`: 30 lượt VALID trên cụm 3 TiKV (m6i.large, TiDB c6i.4xlarge, PD c6i.large, block cache 1 GiB), cùng dataset `configs/scaling.toml`, một kho, 64 client, lô mã 50, 3 lần lặp, 30 s warmup + 60 s đo. **Cùng một phiên:** đo rf=1 trước (`tidb3-rf1`), rồi nâng `max-replicas` lên 3 bằng PD API, chờ PD hội tụ (mọi store 638 Region, không còn miss-peer/pending-peer, leader 216/207/215), rồi đo rf=3 (`tidb3-rf3`, biến `FLASHSALE_TIDB_REPLICAS=3`). Giá trị `max_replicas` thật của PD được ghi trong manifest từng lượt (15 lượt = 1, 15 lượt = 3).
 
-**Giả thuyết đặt trước khi đo** (viết trong kế hoạch phiên; chưa kịp ghi vào tài liệu này trước khi chạy): H-R1: với P1 trên hot SKU rf=3 giảm TPS ít (nút cổ chai là một Region leader) nhưng tăng p99; H-R2: với P2 N=27 rf=3 giảm TPS rõ (TiKV đã gần 200% CPU); H-R3: tải đều bị ảnh hưởng nhỏ hơn.
+**Giả thuyết đặt trước khi đo** (ghi trong kế hoạch của phiên đo): H-R1: với P1 trên hot SKU rf=3 giảm TPS ít (nút cổ chai là một Region leader) nhưng tăng p99; H-R2: với P2 N=27 rf=3 giảm TPS rõ (TiKV đã gần 200% CPU); H-R3: tải đều bị ảnh hưởng nhỏ hơn.
 
 | Cấu hình | TPS rf=1 | TPS rf=3 | Thay đổi | p99 rf=1 → rf=3 (ms) |
 | --- | --- | --- | --- | --- |

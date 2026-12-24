@@ -1,8 +1,8 @@
 # Hạ tầng AWS cho số đo chính thức (mục 2.1)
 
-Theo bản chốt `bao_cao_DBMS_ban_chot.docx`: mỗi thành phần một VM riêng, một VM riêng chạy script tải, cùng một region và một AZ (`us-east-1`, `us-east-1c`), EBS gp3 cố định giống nhau cho mọi hệ. Docker Compose trong `docker/` vẫn dùng để phát triển và chạy thử.
+Mỗi thành phần một VM riêng, một VM riêng chạy script tải, cùng một region và một AZ (`us-east-1`, `us-east-1c`), EBS gp3 cố định giống nhau cho mọi hệ. Docker Compose trong `docker/` vẫn dùng để phát triển và chạy thử.
 
-**Trạng thái: đã chạy thật** (2026-11-20/21) cho các stack `mysql`, `mongo` và `tidb3` với 152 lượt đo; xem `docs/acceptance-2.1.md`. Lưu ý đã học được: IP công cộng của bạn có thể đổi giữa chừng (cập nhật `allowed_ssh_cidr` khi SSH bị timeout); TiKV cần ≥ 8 GiB RAM (`m6i.large`); dùng `scripts/aws-tidb-up.sh` để dựng TiDB bằng TiUP; sau khi xong luôn `terraform destroy`.
+**Trạng thái: đã chạy thật** (2026-11-20/21) cho các stack `mysql`, `mongo` và `tidb3` với 152 lượt đo; xem `docs/acceptance-2.1.md`. Lưu ý đã học được: IP công cộng của máy đo có thể đổi giữa chừng (cập nhật `allowed_ssh_cidr` khi SSH bị timeout); TiKV cần ≥ 8 GiB RAM (`m6i.large`); dùng `scripts/aws-tidb-up.sh` để dựng TiDB bằng TiUP; sau khi xong luôn `terraform destroy`.
 
 ## Những gì Terraform tạo
 
@@ -84,10 +84,9 @@ flashsale load mysql --config configs/baseline.toml
 ```
 Khác với Docker cục bộ: `start`/`stop` bị chặn (dùng Terraform/TiUP/compose), kiểm tra Docker cục bộ bị bỏ qua, CPU lấy từ node_exporter (cổng 9100) của từng VM DBMS và của chính `loadgen`, ngân sách kiểm theo tổng vCPU/RAM các VM DBMS (mặc định 12 vCPU / 24 GiB; cụm 1 TiKV của 2.3 đặt `FLASHSALE_REMOTE_BUDGET_CPUS=8` và `FLASHSALE_REMOTE_BUDGET_MEMORY_BYTES=17179869184`). Manifest ghi `mode: remote`, `db_host`, `remote_nodes`; `result.json` có `loadgen_cpu_pct` và cảnh báo `loadgen_cpu_*pct_of_limit` nếu máy tải quá tải.
 
-## Chưa có
+## Giới hạn
 - Quy trình snapshot/khôi phục riêng cho dữ liệu TiDB (dựng lại bằng TiUP và nạp lại).
 - `flashsale reset` vẫn khôi phục dataset bằng SQL/aggregation; EBS snapshot chỉ dùng để dựng lại stack MySQL/MongoDB nhanh, không thay `reset`.
-- Mọi thứ trong thư mục này chưa được chạy trên AWS (NOT TESTED).
 
 ## Chi phí và dọn dẹp
 Ước tính 0,7–0,9 USD mỗi giờ khi chạy một stack (giá on-demand, chưa tra giá hiện tại). Luôn `terraform destroy` khi không đo (xóa cả EBS, nên snapshot trước nếu cần giữ dữ liệu). Đã có AWS Budgets 150 USD. Không bao giờ commit `terraform.tfvars`, `*.tfstate` hay khóa SSH riêng.

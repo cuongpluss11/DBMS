@@ -2,11 +2,11 @@
 
 Tài liệu này tổng hợp thiết kế, kết quả thực đo và quy trình khuyến nghị của **mục 2.4** (*Đổi lược đồ khi đang bán hàng: so sánh chiến lược chuyển dữ liệu*) trên cả ba hệ quản trị cơ sở dữ liệu **MySQL 8.4.8**, **MongoDB 8.0.20** và **TiDB 8.5.7**.
 
-> **Phạm vi & nhãn kết quả:** Toàn bộ **159/159 lượt chạy** đều đạt **`VALID`** (100% giữ đủ 3 luật tồn kho + đối soát chuyển đổi `ol_discount`: 66 MySQL + 54 MongoDB + 39 TiDB) trên cùng một máy ảo AWS `c6i.4xlarge` (16 vCPU, 32 GiB RAM, EBS gp3 100 GiB 3000 IOPS / 125 MB/s) chạy Docker Compose giới hạn **`8 CPU / 16 GiB RAM`**, bộ nhớ đệm ngang nhau (**3 GiB**: InnoDB buffer pool 3 GiB, WiredTiger cache 3 GiB, 3 TiKV × 1 GiB block cache) và độ bền giao dịch ngang nhau (`innodb_flush_log_at_trx_commit=1, sync_binlog=1` vs `{w:"majority", j:true}` vs Raft sync mặc định). Kết quả gắn nhãn **sơ bộ (1 VM Docker)** theo quy ước mục 2.1.
+> **Phạm vi & nhãn kết quả:** Toàn bộ **159/159 lượt chạy** đều đạt **`VALID`** (100% giữ đủ 3 luật tồn kho + đối soát chuyển đổi `ol_discount`: 66 MySQL + 54 MongoDB + 39 TiDB) trên cùng một máy ảo AWS `c6i.4xlarge` (16 vCPU, 32 GiB RAM, EBS gp3 100 GiB 3000 IOPS / 125 MB/s) chạy Docker Compose giới hạn **`8 CPU / 16 GiB RAM`**, bộ nhớ đệm ngang nhau (**3 GiB**: InnoDB buffer pool 3 GiB, WiredTiger cache 3 GiB, 3 TiKV × 1 GiB block cache) và độ bền giao dịch ngang nhau (`innodb_flush_log_at_trx_commit=1, sync_binlog=1` vs `{w:"majority", j:true}` vs Raft sync mặc định). Các lượt đo chạy trên một máy ảo bằng Docker, nên chỉ so sánh trong cùng mục này.
 
 ---
 
-## 1. Thiết kế thực nghiệm (theo `bao_cao_DBMS_ban_chot.docx`, trang 19–23)
+## 1. Thiết kế thực nghiệm
 
 - **Dữ liệu gốc:** TPC-C `W = 10` kho, 9 bảng/collection, trong đó `order_line` là bảng lớn nhất với **2.998.678 dòng/tài liệu** (`ol_o_id <= 3000`).
 - **Lược đồ đích chung:** Thêm 2 trường vào `order_line`:
@@ -143,7 +143,7 @@ Từ bằng chứng E1–E3 trên ba hệ, quy trình vận hành an toàn khi �
 
 ---
 
-## 6. Phần `NOT TESTED` / Phạm vi cắt
+## 6. Giới hạn
 
-- **E3 quét `q = 5%` và `50%` trên TiDB:** `NOT TESTED` (TiDB đã đo đủ mốc trung tâm `q = 25%` ở cả tải thường `64c, θ=0,5` lẫn tải cao `128c, θ=0,9` và đầy đủ E1 Online DDL).
-- **Hạ tầng đa VM AWS cho 2.4:** `NOT TESTED` (toàn bộ **159 lượt đo VALID** thực hiện trên 1 VM Docker `c6i.4xlarge`, ghi nhãn sơ bộ).
+- **E3 quét `q = 5%` và `50%` trên TiDB:** không đo (TiDB đã đo đủ mốc trung tâm `q = 25%` ở cả tải thường `64c, θ=0,5` lẫn tải cao `128c, θ=0,9` và đầy đủ E1 Online DDL).
+- **Hạ tầng nhiều máy ảo cho mục 2.4:** không đo (toàn bộ **159 lượt đo VALID** thực hiện trên 1 VM Docker `c6i.4xlarge`).

@@ -119,7 +119,7 @@ Tên thư mục và tài liệu trong repo dùng số của đề cương ban đ
 | **MySQL 8.4.8 (InnoDB)** | `m6i.8xlarge`, giới hạn `24 vCPU / 60 GiB` | `8 vCPU / 16 GiB` (`:13306`) | Buffer pool `3 GiB`, `innodb_flush_log_at_trx_commit = 1`, `sync_binlog = 1` (đẩy nhật ký xuống đĩa mỗi lần chốt đơn). |
 | **MongoDB 8.0.20** | `m6i.8xlarge`, giới hạn `24 vCPU / 60 GiB` | `8 vCPU / 16 GiB` (`:27018`) | Replica Set 1 nút `flashsale`, WiredTiger cache `3 GiB`, `readConcern: "snapshot"`, `{w: "majority", j: true}`, `nofile = 64000`. |
 | **TiDB v8.5.7** | TiDB `c6i.4xlarge` (`16 vCPU/32 GiB`) + PD `c6i.large` + `3 ×` TiKV `m6i.large` (`2 vCPU/8 GiB`) = `24 vCPU / 60 GiB` | `1 PD + 1 TiDB + 3 TiKV` (tổng `8 vCPU / 16 GiB`, SQL `:14000`, PD `:12379`) | Block cache `1 GiB × 3 TiKV = 3 GiB`, đồng bộ nhật ký Raft mặc định, giao dịch `pessimistic`, lượt chính `rf = 1` (đo `rf = 3` ở Mục 2.5.3). |
-| **Máy tải** | `c6i.4xlarge` (`16 vCPU`), EBS `gp3` | Chạy trên `c6i.4xlarge` / máy dev (ghi nhãn *sơ bộ*) | Script Python 3.12 đa tiến trình; CPU tối đa thực đo: `27%` (MySQL), `67%` (MongoDB giao dịch), `78%` (MongoDB nhúng), `16%` (TiDB). |
+| **Máy tải** | `c6i.4xlarge` (`16 vCPU`), EBS `gp3` | Chạy trên `c6i.4xlarge` (Docker) | Script Python 3.12 đa tiến trình; CPU tối đa thực đo: `27%` (MySQL), `67%` (MongoDB giao dịch), `78%` (MongoDB nhúng), `16%` (TiDB). |
 
 ---
 

@@ -32,7 +32,7 @@ Lớp bọc cho phép đặt lỗi ở điểm xác định (tái lập được
 | Mongo (b): chết giữa trừ kho và ghi đơn | **Vi phạm INV2 là kết quả kỳ vọng** (giới hạn đã công bố của (b)): kho bị trừ, không có đơn, validator INVALID | không áp dụng | PASS (đúng như kỳ vọng) | không áp dụng |
 | Giết worker ngẫu nhiên (xem bên dưới) | Ba luật VALID, đối soát của đề rỗng, số đơn/`history` trong DB = số yêu cầu đã xác nhận thành công | PASS | PASS | PASS |
 
-Lệnh: `FLASHSALE_TEST_ENGINE=<mysql|mongo|tidb> pytest -m integration tests/test_fault_injection.py`. Kết quả: MySQL 6 PASS và MongoDB 7 PASS (Docker máy dev, nhãn **sơ bộ**); **TiDB 12 PASS** trên AWS (v8.5.7, 3 TiKV) cùng các test tích hợp khác (`results/official/fault-injection/tidb-integration-pytest.txt`).
+Lệnh: `FLASHSALE_TEST_ENGINE=<mysql|mongo|tidb> pytest -m integration tests/test_fault_injection.py`. Kết quả: MySQL 6 PASS và MongoDB 7 PASS (Docker); **TiDB 12 PASS** trên AWS (v8.5.7, 3 TiKV) cùng các test tích hợp khác (`results/official/fault-injection/tidb-integration-pytest.txt`).
 
 ## Giết tiến trình thật
 
@@ -46,7 +46,7 @@ Mỗi worker chạy một lát yêu cầu (New-Order và Payment xen kẽ, 1–3
 
 **Đối chứng âm (`--idempotency-off`):** cùng kịch bản trên dataset không UNIQUE và yêu cầu không idempotent; phải thấy đơn trùng và INVALID, nếu không thì kết quả PASS ở chế độ thường không có giá trị. Phải chạy với tồn đầu lớn (2.000): với tồn 30 phần lớn đơn kết thúc hết hàng nên gần như không có đơn commit để bị giết đúng lúc (lần thử đầu cho 0 đơn trùng vì lý do này).
 
-Kết quả (`results/official/fault-injection/*.json`; TiDB trên AWS rf=3 sau nhóm R, MySQL/MongoDB trên Docker máy dev, **sơ bộ**):
+Kết quả (`results/official/fault-injection/*.json`; TiDB trên AWS rf=3 sau nhóm R, MySQL/MongoDB trên Docker):
 
 | Hệ | Chế độ | Yêu cầu | Lần giết | Trúng cửa sổ "đã commit, chưa ack" | Chết trước commit | Đơn trong DB / đã ack | Payment trong DB / đã ack | Kết quả |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ Kết quả (`results/official/fault-injection/*.json`; TiDB trên AWS rf=3 sau 
 - Các bảng ở trang này chỉ gồm lỗi phía ứng dụng/kết nối. Phép đo sập máy chủ chạy trên một máy ảo, chưa thử failover của MySQL và MongoDB, mất đĩa hoặc chia cắt mạng.
 - Số lần giết: TiDB 92–129 (AWS), MySQL/MongoDB chỉ 28–92 và trên Docker (sơ bộ). Là bằng chứng thực nghiệm, không phải chứng minh; mỗi lần giết chỉ có một số yêu cầu đang bay.
 - Mô phỏng `after_commit` là lỗi do chèn ở tầng adapter, không phải mất gói thật.
-- MySQL và MongoDB mới chạy trên Docker máy dev (chưa chạy trên AWS); TiDB chạy trên AWS ở rf=3 (cụm đã được nâng cho nhóm R).
+- Các bảng ở trang này đo MySQL và MongoDB trên Docker; phép giết tiến trình của hai hệ trên AWS được đo bổ sung tháng 12, xem [improve-2026-12](../results/official/improve-2026-12/README.md). TiDB chạy trên AWS ở rf=3 (cụm đã được nâng cho nhóm R).
 - Độ trễ sau commit là nhân tạo (để tăng xác suất trúng cửa sổ), không phải phân phối thời gian thật của hệ.
 - Thiết kế (b) của MongoDB vi phạm INV2 khi chết giữa chừng: không được tuyên bố đáp ứng ba luật trong mô hình lỗi này.
 - Đối chứng "idempotency tắt" (lượt phụ `idempotency_off`, `test_idempotency_off_replay_creates_duplicate_order`) cho thấy khi không đối chiếu trước khi thử lại thì commit mơ hồ sinh đơn trùng.
