@@ -86,6 +86,7 @@ Tên thư mục và tài liệu trong repo dùng số của đề cương ban đ
 | 2.6, Phụ lục D: đổi lược đồ | [`experiment-2.4.md`](docs/experiment-2.4.md) | [`e1_ddl.py`](src/flashsale/e1_ddl.py), [`migration.py`](src/flashsale/migration.py), [`plot-2.4.py`](scripts/plot-2.4.py) | [`2.4-*`](results/official/README.md), [`docs/figures/2.4`](docs/figures/2.4/) |
 | 2.7.3, Phụ lục C.5: kiểm soát chất lượng đo | [`assumptions.md`](docs/assumptions.md) | [`verify_doc_numbers.py`](scripts/verify_doc_numbers.py), [`verify_results.py`](scripts/verify_results.py) | [`VERIFY.md`](results/official/VERIFY.md), [`mysql-ctl`](results/official/2.3-aws/mysql-ctl/) |
 | Phụ lục C.3.4, C.3.5, C.4, D.2: kiểm chứng cơ chế | [`verify-2026-12`](results/official/verify-2026-12/README.md) | `scripts/run-verify-*.sh`, [`summarize-verify.py`](scripts/summarize-verify.py) | [`verify-2026-12`](results/official/verify-2026-12/README.md) |
+| 2.3.2, 2.5.3: sập máy chủ cơ sở dữ liệu | [`fault-injection.md`](docs/fault-injection.md) | [`fault_db_crash.py`](scripts/fault_db_crash.py), [`summarize-crash.py`](scripts/summarize-crash.py) | [`db-crash`](results/official/db-crash/README.md) |
 | Phụ lục C.6: kịch bản trực quan | [`demo.md`](docs/demo.md) | [`scripts/demo/`](scripts/demo/) | Ảnh chụp trong phụ lục |
 
 ---

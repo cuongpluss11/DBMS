@@ -1,0 +1,9 @@
+# Override cho cum TiDB bang Docker tren mot VM AWS (phep do lam sap DBMS, may tai o VM khac):
+#   docker compose -f docker/compose.tidb.yml -f infra/aws/compose/tidb.aws.yml up -d
+services:
+  pd:
+    ports: !override
+      - "0.0.0.0:${FLASHSALE_PD_PORT:-12379}:2379"
+  tidb:
+    ports: !override
+      - "0.0.0.0:${FLASHSALE_TIDB_PORT:-14000}:4000"

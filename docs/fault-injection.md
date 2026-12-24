@@ -4,7 +4,7 @@
 
 Kiểm chứng rằng cơ chế idempotency và giao dịch giữ được INV1 (tồn không âm), INV2 (tồn đầu − tồn cuối = tổng số lượng trong đơn đã commit) và INV3 (mỗi yêu cầu thành công có đúng một đơn) khi **ứng dụng hoặc kết nối gặp sự cố**.
 
-**Mô hình lỗi công bố:** tiến trình ứng dụng chết hoặc mất kết nối trong lúc một yêu cầu đang chạy; DBMS và mạng giữa các node vẫn sống. **Không** mô phỏng DBMS chết, mất đĩa hay chia cắt mạng. Kết luận chỉ có giá trị trong phạm vi này.
+**Mô hình lỗi công bố:** tiến trình ứng dụng chết hoặc mất kết nối trong lúc một yêu cầu đang chạy; DBMS và mạng giữa các node vẫn sống. Trường hợp máy chủ cơ sở dữ liệu sập được đo riêng (24/12/2026), xem [results/official/db-crash](../results/official/db-crash/README.md). **Không** mô phỏng mất đĩa hay chia cắt mạng.
 
 ## Điểm ngắt
 
@@ -64,7 +64,7 @@ Kết quả (`results/official/fault-injection/*.json`; TiDB trên AWS rf=3 sau 
 
 ## Giới hạn
 
-- Chỉ lỗi phía ứng dụng/kết nối; chưa thử DBMS chết, failover hoặc chia cắt mạng.
+- Các bảng ở trang này chỉ gồm lỗi phía ứng dụng/kết nối. Phép đo sập máy chủ chạy trên một máy ảo, chưa thử failover của MySQL và MongoDB, mất đĩa hoặc chia cắt mạng.
 - Số lần giết: TiDB 92–129 (AWS), MySQL/MongoDB chỉ 28–92 và trên Docker (sơ bộ). Là bằng chứng thực nghiệm, không phải chứng minh; mỗi lần giết chỉ có một số yêu cầu đang bay.
 - Mô phỏng `after_commit` là lỗi do chèn ở tầng adapter, không phải mất gói thật.
 - MySQL và MongoDB mới chạy trên Docker máy dev (chưa chạy trên AWS); TiDB chạy trên AWS ở rf=3 (cụm đã được nâng cho nhóm R).

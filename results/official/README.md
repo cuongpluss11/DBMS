@@ -11,6 +11,7 @@ Số trong tên thư mục theo đề cương ban đầu, khác số mục của
 | [`fault-injection`](fault-injection/) | 2.3, Phụ lục C.2 | Giết tiến trình ứng dụng. Số của MySQL và MongoDB trong báo cáo lấy từ [`improve-2026-12/fault-injection`](improve-2026-12/fault-injection/); hai file MySQL, MongoDB ở đây là lần thử trước trên Docker |
 | [`improve-2026-12`](improve-2026-12/README.md) | 2.4.5, 2.4.6 | Đợt bổ sung 21–23/12/2026, 668 lượt |
 | [`verify-2026-12`](verify-2026-12/README.md) | 2.7.3, Phụ lục C.3.4, C.3.5, C.4, D.2 | Đo kiểm chứng 23–24/12/2026, 84 lượt |
+| [`db-crash`](db-crash/README.md) | 2.3.2, 2.5.3 | Làm sập máy chủ cơ sở dữ liệu khi đang bán, 24/12/2026 |
 | [`2.1`](2.1/README.md), [`pilot-aws-vs-docker`](pilot-aws-vs-docker/), [`pilot-disk-sensitivity`](pilot-disk-sensitivity/) | Không dùng làm số chính | Đo thử trước đợt chính |
 | [`figures`](figures/) | 2.2–2.5, Phụ lục C | Biểu đồ và CSV đi kèm |
 

@@ -1,0 +1,76 @@
+{
+ "label": "mongo-proc-slots9",
+ "engine": "mongo",
+ "fault": "proc",
+ "variant": "slots9",
+ "replicas": null,
+ "weak_durability": false,
+ "clients": 32,
+ "client_timeout_seconds": 5.0,
+ "down_seconds": null,
+ "dbms": {
+  "version": "8.0.20",
+  "replica_set": "flashsale",
+  "transaction_read_concern": "snapshot",
+  "transaction_write_concern": "majority",
+  "transaction_write_journal": true,
+  "logical_session_timeout_minutes": 30,
+  "wiredtiger_cache_bytes": 3221225472
+ },
+ "cycles": [
+  {
+   "cycle": 1,
+   "fault_at": 1798067576.2069101,
+   "victims": [
+    "flashsale-mongo-mongo-1"
+   ],
+   "stock_regions": null,
+   "all_clients_back": true,
+   "pd_stores_repaired": [],
+   "pd_repaired_after": null,
+   "in_flight": 28,
+   "in_flight_committed": 0,
+   "in_flight_not_committed": 28,
+   "in_flight_ambiguous_commit": 0,
+   "unresolved": 0,
+   "stuck_errors": {},
+   "orders_per_second_before": 1009.8,
+   "outage_seconds": 1.53,
+   "outage_start_after_fault": 0.02,
+   "back_to_80pct_seconds": 1.55,
+   "orders_by_second_from_minus5": [
+    1007,
+    1032,
+    1006,
+    1025,
+    979,
+    24,
+    461,
+    1005,
+    967,
+    1005,
+    1006,
+    1004,
+    886
+   ],
+   "orders_db": 13658,
+   "orders_acked": 13658,
+   "orders_lost": 0,
+   "orders_unacked": 0,
+   "orders_duplicate": 0,
+   "payments_db": 13628,
+   "payments_acked": 13628,
+   "payments_lost": 0,
+   "payments_unacked": 0,
+   "payments_duplicate": 0,
+   "validation": "VALID",
+   "rules": {
+    "nonnegative": true,
+    "reconciliation": true,
+    "idempotency": true
+   },
+   "passed": true
+  }
+ ],
+ "invalid_cycles": []
+}
