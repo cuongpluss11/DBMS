@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ma trận đo bổ sung (cải tiến Phần 2 sau bảo vệ). Chạy trên VM loadgen (chế độ remote) cho MỘT hệ.
+# Ma trận đo bổ sung (cải tiến Phần 2, tháng 12/2026). Chạy trên VM loadgen (chế độ remote) cho MỘT hệ.
 # Dùng:  scripts/run-matrix-improve.sh <mysql|mongo|tidb> [--tier s|q|m|w|c|cs|p|all] [--dry-run]
 #   s: đợt flash-sale tồn nhỏ (tồn 1.000, một món, 8 client; đợt bán nằm trong warmup, 60 giây đo là pha hết hàng), cả ba hệ:
 #        s1 trừ có điều kiện (P1) | s2 chia 9 slot | s3 chia 27 slot | s4 9 slot + chặn sớm

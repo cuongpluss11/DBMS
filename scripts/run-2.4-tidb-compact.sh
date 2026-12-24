@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy trọn gói TiDB 8.5.x bản gọn cho mục 2.4 (Phương án 2):
+# Chạy trọn gói TiDB 8.5.x bản gọn cho mục 2.4:
 #   - baseline : Đường nền không migration (none, q=25%) -> results/official/2.4-baseline/
 #   - eager    : P1 Eager (q=25%)                        -> results/official/2.4-eager/
 #   - batch    : P2 Batch 1.000 và 5.000 (q=25%)         -> results/official/2.4-batch/

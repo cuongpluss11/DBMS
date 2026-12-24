@@ -15,6 +15,6 @@ Số trong tên file theo đề cương ban đầu, khác số mục của báo 
 | [`demo.md`](demo.md) | 1.4, 2.5, 2.6, Phụ lục C.6 | Chạy lại các kịch bản demo trên Docker |
 | [`pilot-aws-vs-docker.md`](pilot-aws-vs-docker.md), [`pilot-disk-sensitivity.md`](pilot-disk-sensitivity.md) | 2.1 | Hai phép đo thử trước đợt chính |
 
-**Thuyết trình:** [slide](Nhom16_FlashSale.pptx).
+**Thuyết trình:** [slide](Nhom16_FlashSale.pptx), giữ nguyên như buổi trình bày; số liệu đo bổ sung sau đó xem ở báo cáo.
 
 Hình dùng trong báo cáo nằm ở [`figures/`](figures/).

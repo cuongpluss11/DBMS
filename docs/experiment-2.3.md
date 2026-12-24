@@ -39,7 +39,7 @@ Chỉ TiDB. Trước warmup của mỗi lượt (ngoài thời gian đo): chia `
 
 ## Kết quả đo chính thức: cụm 1 TiKV (AWS, 2026-11-21)
 
-`results/official/2.3-aws/tidb1/` (21 lượt, `INDEX.csv`, `SUMMARY.md`, `runs/`, `logs/` gồm `matrix.log` và `iostat`). Cấu hình: TiDB v8.5.7, TiDB server c6i.4xlarge (16 vCPU), PD c6i.large, **1 TiKV m6i.large**, máy tải c6i.4xlarge, đĩa gp3 3000 IOPS / 125 MB/s, W = 12, tồn 10^9, 64 client, 3 lần × (30 s + 60 s), P1 (B và C kèm cấp mã đơn theo lô 50), `--placement spread`. Cả 21 lượt VALID; không có cảnh báo CPU máy tải hay TiDB server (TiDB ≈ 28% CPU của 16 vCPU).
+`results/official/2.3-aws/tidb1/` (21 lượt, `INDEX.csv`, `SUMMARY.md`, `runs/`, `logs/` gồm `matrix.log`; không ghi được `iostat` do lỗi xác thực SSH từ máy tải). Cấu hình: TiDB v8.5.7, TiDB server c6i.4xlarge (16 vCPU), PD c6i.large, **1 TiKV m6i.large**, máy tải c6i.4xlarge, đĩa gp3 3000 IOPS / 125 MB/s, W = 12, tồn 10^9, 64 client, 3 lần × (30 s + 60 s), P1 (B và C kèm cấp mã đơn theo lô 50), `--placement spread`. Cả 21 lượt VALID; không có cảnh báo CPU máy tải hay TiDB server (TiDB ≈ 28% CPU của 16 vCPU).
 
 | Nhóm | TPS trung vị (min–max) | p99 trung vị (ms) |
 | --- | --- | --- |

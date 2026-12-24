@@ -1,6 +1,6 @@
 """Thí nghiệm E1 của mục 2.4: Đổi lược đồ gốc dưới tải (DDL gốc + kẹt Metadata Lock).
 
-Theo tài liệu ý tưởng (`bao_cao_DBMS_ban_chot.docx`, trang 21–22):
+Thiết kế:
 - Trong lúc tải nền chạy (`New-Order : Payment = 1 : 1` + `Xem đơn cũ` q=25%, θ=0.5, 64 client):
   - MySQL: thêm `ol_discount` và `ol_mig_state` bằng `ALGORITHM=INSTANT` và `COPY`;
     thêm chỉ mục `(ol_w_id, ol_i_id)` bằng `ALGORITHM=INPLACE`;

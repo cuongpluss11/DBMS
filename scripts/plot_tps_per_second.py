@@ -1,6 +1,6 @@
 """Vẽ TPS theo từng giây (warmup + đo) từ `tps_per_second.csv` của các lượt đã lưu, không cần thư viện ngoài.
 
-Mục đích: kiểm tra 30 giây warmup có đủ không (bản chốt mục 2.1). Mỗi ô là một (hệ, θ, số client), mỗi đường là
+Mục đích: kiểm tra 30 giây warmup có đủ không (mục 2.1). Mỗi ô là một (hệ, θ, số client), mỗi đường là
 một lần lặp; vùng xám là warmup.
 
 Dùng:
