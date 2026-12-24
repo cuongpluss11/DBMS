@@ -237,6 +237,6 @@ python scripts/verify_doc_numbers.py
 ## 6. Tài liệu trong repo
 
 - [`docs/doi-chieu`](docs/doi-chieu/README.md): tra từng con số trong báo cáo về lượt đo gốc.
-- [`docs/README.md`](docs/README.md): danh mục tài liệu, gồm slide và kịch bản thuyết trình.
+- [`docs/README.md`](docs/README.md): danh mục tài liệu, gồm slide thuyết trình.
 - [`results/official/README.md`](results/official/README.md): danh mục số liệu gốc và cách đọc.
 - [`infra/aws/README.md`](infra/aws/README.md): dựng và hủy hạ tầng AWS bằng Terraform.

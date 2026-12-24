@@ -15,8 +15,7 @@ Số trong tên file theo đề cương ban đầu, khác số mục của báo 
 | [`demo.md`](demo.md) | 1.4, 2.5, 2.6, Phụ lục C.6 | Chạy lại các kịch bản demo trên Docker |
 | [`cau-lenh-dbms-2.1.md`](cau-lenh-dbms-2.1.md) | 2.1 | Câu lệnh SQL và MongoDB mẫu |
 | [`pilot-aws-vs-docker.md`](pilot-aws-vs-docker.md), [`pilot-disk-sensitivity.md`](pilot-disk-sensitivity.md) | 2.1 | Hai phép đo thử trước đợt chính |
-| [`Phan_tich_phan_manh_ton_kho_va_don_nhieu_kho.md`](Phan_tich_phan_manh_ton_kho_va_don_nhieu_kho.md) | 2.4, 2.5.2 | Đề xuất từ MRVs và Chiller, chưa thực nghiệm |
 
-**Thuyết trình:** [slide](Nhom16_FlashSale.pptx), [kịch bản](Kich_ban_Nhom16.md).
+**Thuyết trình:** [slide](Nhom16_FlashSale.pptx).
 
 Hình dùng trong báo cáo nằm ở [`figures/`](figures/).
