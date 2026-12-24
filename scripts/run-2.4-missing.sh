@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Chạy toàn bộ các đo đạc còn thiếu của mục 2.4 trên MySQL hoặc MongoDB theo bản chốt:
+# Đo đường nền, Batch theo tỉ lệ đọc q và tải cao của mục 2.4 (mục 2.6 trong báo cáo) trên MySQL hoặc MongoDB:
 #   1. baseline : Đường nền không migration (strategy=none) tại q ∈ {5%, 25%, 50%} (64 client, θ=0.5)
 #                 -> lưu tại results/official/2.4-baseline/ (để tính chính xác % giảm TPS và lần tăng p99)
 #   2. e3_batch : P2 Batch lô 1.000 ở q=5% và q=50% (bổ sung đủ đường P2 cho Biểu đồ 6b so với Lazy P3)
