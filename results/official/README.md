@@ -1,5 +1,7 @@
 # Số liệu gốc
 
+Để tra một con số cụ thể trong báo cáo, xem [`docs/doi-chieu`](../../docs/doi-chieu/README.md) hoặc [`doi-chieu.csv`](doi-chieu.csv).
+
 Số trong tên thư mục theo đề cương ban đầu, khác số mục của báo cáo.
 
 | Thư mục | Mục báo cáo | Nội dung |
@@ -18,6 +20,7 @@ Số trong tên thư mục theo đề cương ban đầu, khác số mục của
 ## Cách đọc
 
 - Mỗi lượt đo có `manifest.json` (cấu hình, phiên bản), `result.json` và thường kèm chuỗi TPS theo giây. Các đợt 12/2026 gộp các lần lặp của một điểm vào một file JSON.
+- Trong `2.2-aws` và `2.3-aws`, `runs/` là kết quả từng lượt, `logs/` là nhật ký gốc lúc chạy (thời điểm từng lượt, iostat của máy cơ sở dữ liệu).
 - `INDEX.csv` có một dòng mỗi lượt; `SUMMARY.md` là trung vị và min–max theo cấu hình.
 - `tps` gồm cả `Payment`. Khi có nhiều đơn bị hủy, dùng số đơn thành công (`new_order_success`).
 - `VALID` là giữ đủ ba luật tồn kho. Các lượt `idempotency-off` cố ý tắt chống trùng đơn nên `INVALID` là kết quả mong đợi.

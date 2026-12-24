@@ -4,6 +4,7 @@ Số trong tên file theo đề cương ban đầu, khác số mục của báo 
 
 | Tài liệu | Mục báo cáo | Nội dung |
 | :--- | :--- | :--- |
+| [`doi-chieu/`](doi-chieu/README.md) | 2.2–2.6, Phụ lục C, D | Từng con số trong báo cáo, số tính lại và link tới lượt đo gốc |
 | [`experiment-2.1.md`](experiment-2.1.md) | 2.1 | Giao thức đo và cách chạy lại |
 | [`acceptance-2.1.md`](acceptance-2.1.md) | 2.1, Phụ lục C.1.1 | Kết quả nghiệm thu mốc nền |
 | [`experiment-2.2.md`](experiment-2.2.md) | 2.2–2.4 | Tranh chấp khóa, chia slot, lô mã, điều tiết |

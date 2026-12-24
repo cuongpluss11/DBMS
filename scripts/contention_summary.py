@@ -63,7 +63,7 @@ def main() -> None:
         wcs = [r["_m"]["error_counts"].get("write_conflict") or 0 for r in p0]
         wc = f"{min(wcs):,}–{max(wcs):,}" if wcs else "n/a"
         dead = sum(r["_m"]["error_counts"].get("deadlock") or 0 for r in p0)
-        mism = sum(len(r["validation"]["errors"].get("reconciliation", [])) for r in p0)
+        mism = sum("item" in e for r in p0 for e in r["validation"]["errors"].get("reconciliation", []))  # bỏ bản ghi kiểm chéo doc_sql_check
         lines.append(f"| {name} | {len(p0)} | {len(invalid)} | {wc} | {dead} | {mism} |")
     lines += ["", "INV1 (tồn không âm) đúng ở mọi lượt P0 vì tồn đầu rất lớn; lỗi nằm ở INV2 (mất cập nhật).", ""]
 

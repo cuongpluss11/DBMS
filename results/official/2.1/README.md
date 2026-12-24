@@ -1,4 +1,6 @@
-# Kết quả chính thức mục 2.1
+# Đo thử mục 2.1 trên Docker
+
+> **Đo thử trước đợt chính, báo cáo không dùng các số này.** Số liệu chính: xem [danh mục](../README.md).
 
 Dữ liệu đo thật trên AWS EC2 `c6i.4xlarge` (Ubuntu 24.04, Docker 29.10.0), 51 lượt. Ngày 2026-11-19: Git commit `38dda58`. Ngày 2026-11-20 (các profile `performance-theta*`, `performance-hot-item`, `baseline-concurrency`, và idempotency-off trên MongoDB/TiDB): commit `3a5aded`, đã có phép kiểm chéo của tài liệu. Phân tích và khác biệt so với đề: [docs/acceptance-2.1.md](../../../docs/acceptance-2.1.md).
 

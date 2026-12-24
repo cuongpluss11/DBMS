@@ -13,7 +13,7 @@ Tạo lại thư mục này từ `results/` bằng `python scripts/collect-impro
 | Bảng trong báo cáo | Thư mục |
 | --- | --- |
 | 2.2.2 (TiDB, thời gian RPC khóa bi quan) | `improve-t2-tidb` |
-| 2.3.2 (giết tiến trình, MySQL và MongoDB) | `fault-injection` |
+| 2.3.2a (giết tiến trình, MySQL và MongoDB) | `fault-injection` |
 | 2.4.6 (hết hàng, 8 client) | `improve-s-*` |
 | 2.4.7 (điều tiết, tải vòng mở) | `improve-q-mysql`, `improve-qm-mongo` (nhóm `matrix-q`), `improve-q2-tidb`; lần dựng cụm đầu của TiDB: `improve-q-tidb`; 5 lần lặp: `scale-q-tidb` |
 | 2.4.8 (tồn nhỏ, 10 kho) | `improve-w-*` |

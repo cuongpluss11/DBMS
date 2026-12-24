@@ -43,7 +43,15 @@ Mỗi lượt đo được kiểm ba luật: **không âm kho, khớp sổ tồn
 | Đổi lược đồ (Docker trên một máy AWS, sơ bộ) | 159 | Mục 2.6, Phụ lục D | [`2.4-*`](results/official/README.md) |
 | Mốc nền (12 vCPU mỗi hệ) | 152 | Phụ lục C.1.1 | [`2.1-aws`](results/official/2.1-aws/) |
 
-285 con số trong tài liệu thực nghiệm được đối chiếu tự động với CSV/JSON gốc bằng [`scripts/verify_doc_numbers.py`](scripts/verify_doc_numbers.py), kết quả ở [`VERIFY.md`](results/official/VERIFY.md).
+### Tra một con số trong báo cáo
+
+Trang [`docs/doi-chieu`](docs/doi-chieu/README.md) liệt kê từng con số trong các bảng chính của báo cáo, số tính lại từ dữ liệu gốc và link tới đúng các lượt đo. Bản dạng CSV: [`doi-chieu.csv`](results/official/doi-chieu.csv).
+
+Ví dụ: Bảng 2.4.1 ghi MySQL đạt 2.741 TPS với 27 slot. Mở [Bảng 2.4.1](docs/doi-chieu/muc-2.4.md), dòng "MySQL, 27 slot, lô 50" có link tới ba lượt đo; trung vị trường `measurement.tps` của ba file là 2.741. Nhật ký lúc chạy (thời điểm từng lượt, iostat) nằm trong thư mục `logs/` của cùng đợt đo.
+
+Tính lại toàn bộ, không cần cài DBMS: `python scripts/doi_chieu_bao_cao.py`.
+
+Ngoài ra, 285 con số trong tài liệu thực nghiệm được đối chiếu tự động với CSV/JSON gốc bằng [`scripts/verify_doc_numbers.py`](scripts/verify_doc_numbers.py), kết quả ở [`VERIFY.md`](results/official/VERIFY.md).
 
 ---
 
@@ -63,6 +71,8 @@ Mỗi lượt đo được kiểm ba luật: **không âm kho, khớp sổ tồn
 | :--- | :--- |
 | **Tăng client đến 2.048** (2.4.6) | Ở chế độ một món, 9 slot vẫn cho số đơn gấp 4,3–6,0 lần trừ có điều kiện trên MySQL và TiDB. |
 | **Xử lý pha hết hàng** (2.4.5, 2.4.6) | Chia 9 slot chỉ còn 12–57% TPS của trừ có điều kiện khi hết hàng. Dò slot không khóa loại bỏ deadlock trên MySQL và TiDB, ở 512 client nhanh gấp 1,8–6,0 lần trừ có điều kiện, nhưng kém 20% trên MySQL ở 8 client. |
+| **Sập máy chủ cơ sở dữ liệu khi đang bán** (2.3.2, 2.5.3) | 107 lần sập ở cấu hình ghi bền: không mất đơn đã xác nhận, không trùng đơn. Đối chứng MySQL nới lỏng ghi đĩa mất đơn ở cả 10 lần. TiDB ba bản sao bán lại sau 10–19 giây khi mất một TiKV. Số liệu: [`db-crash`](results/official/db-crash/README.md). |
+| **Giết tiến trình ứng dụng trên MySQL và MongoDB** (2.3.2) | Đo thêm trên AWS, trúng cửa sổ commit 62 và 60 lần, không vi phạm ba luật. |
 | **Điều tiết thích ứng** (2.4.3, 2.4.6) | Chưa có lợi ích chung cho cả ba hệ. Trên TiDB ở 1.024 client, TPS gấp khoảng 3,9 lần chia slot đơn thuần khi `θ = 0,9` nhưng chỉ hơn khoảng 12% ở chế độ một món. |
 | **Kiểm chứng cơ chế** (Phụ lục C.3.4, C.3.5, C.4, D.2) | Nhật ký deadlock của InnoDB, khóa của `createIndex`, chia lại vCPU giữa TiDB Server và TiKV, ổ đĩa 3.000 so với 10.000 IOPS. |
 
@@ -226,6 +236,7 @@ python scripts/verify_doc_numbers.py
 
 ## 6. Tài liệu trong repo
 
+- [`docs/doi-chieu`](docs/doi-chieu/README.md): tra từng con số trong báo cáo về lượt đo gốc.
 - [`docs/README.md`](docs/README.md): danh mục tài liệu, gồm slide và kịch bản thuyết trình.
 - [`results/official/README.md`](results/official/README.md): danh mục số liệu gốc và cách đọc.
 - [`infra/aws/README.md`](infra/aws/README.md): dựng và hủy hạ tầng AWS bằng Terraform.

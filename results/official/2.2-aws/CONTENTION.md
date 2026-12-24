@@ -6,9 +6,9 @@ Sinh bởi `scripts/contention_summary.py` từ `result.json`; trung vị 3 lầ
 
 | Hệ | Lượt P0 | INVALID | Lỗi `write_conflict` mỗi lượt (min–max) | Deadlock (tổng) | Dòng lệch đối soát INV2 (tổng) |
 | --- | --- | --- | --- | --- | --- |
-| MySQL | 7 | 7 | 0–0 | 30 | 1335 |
+| MySQL | 7 | 7 | 0–0 | 30 | 1328 |
 | MongoDB | 21 | 0 | 3,075–78,699 | 0 | 0 |
-| TiDB | 7 | 7 | 0–0 | 19 | 1038 |
+| TiDB | 7 | 7 | 0–0 | 19 | 1031 |
 
 INV1 (tồn không âm) đúng ở mọi lượt P0 vì tồn đầu rất lớn; lỗi nằm ở INV2 (mất cập nhật).
 
