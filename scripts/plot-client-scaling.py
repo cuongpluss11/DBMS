@@ -26,9 +26,11 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker as ticker  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "results"
+OFFICIAL_IMPROVE = RESULTS / "official" / "improve-2026-12"
 OUT_DIR = ROOT / "docs" / "figures" / "scale"
 
 plt.rcParams.update({
@@ -39,13 +41,13 @@ plt.rcParams.update({
 ENGINES = [("mysql", "MySQL 8.4.8 (InnoDB)"), ("mongo", "MongoDB 8.0.20 (WiredTiger)"), ("tidb", "TiDB v8.5.7 (3 TiKV)")]
 # hậu tố tên điểm -> (nhãn, màu, marker, nét)
 STOCK = {
-    "cond": ("Khóa một dòng (P1)", "#7f7f7f", "s", ":"),
+    "cond": ("Trừ có điều kiện (P1)", "#7f7f7f", "s", ":"),
     "slots9": ("9 slot (P2)", "#1f77b4", "o", "-"),
     "p3": ("9 slot + điều tiết (P3)", "#ff7f0e", "^", "--"),
     "p3-gentle": ("P3 bản nhẹ", "#2ca02c", "D", "-."),
 }
 SOLD_OUT = {
-    "cond": ("Khóa một dòng (P1)", "#7f7f7f", "s", ":"),
+    "cond": ("Trừ có điều kiện (P1)", "#7f7f7f", "s", ":"),
     "slots9": ("9 slot (P2)", "#1f77b4", "o", "-"),
     "slots9-both": ("P2 + chặn sớm, gộp slot", "#d62728", "^", "--"),
 }
@@ -68,9 +70,13 @@ def load(tiers: tuple[str, ...], engine: str) -> dict[str, dict[int, list[dict]]
     out: dict[str, dict[int, list[dict]]] = {}
     for tier in tiers:
         folder = f"one-c-{engine}" if tier == "one" else f"scale-{tier}-{engine}"
-        for path in (RESULTS / folder).glob("point-*/run.json"):
-            # tên thư mục: point-NN-c256-slots9 hoặc point-NN-cs512-slots9-both
-            _, _, level, suffix = path.parent.name.split("-", 3)
+        paths = sorted((RESULTS / folder).glob("point-*/run.json"))
+        if not paths:
+            paths = sorted((OFFICIAL_IMPROVE / folder).glob("point-*.json"))
+        for path in paths:
+            # tên thư mục/tệp: point-NN-c256-slots9 hoặc point-NN-cs512-slots9-both
+            point_name = path.parent.name if path.name == "run.json" else path.stem
+            _, _, level, suffix = point_name.split("-", 3)
             clients = int(level.lstrip("cs"))
             runs = [r for r in records(json.loads(path.read_text(encoding="utf-8")))
                     if (r.get("validation") or {}).get("status") == "VALID"]
@@ -95,6 +101,12 @@ def rejects(run: dict) -> float:
     return run["measurement"]["failure_counts"]["out_of_stock"] / run["measurement"]["seconds"]
 
 
+def vn_fmt(value: float, _pos: int) -> str:
+    if abs(value - round(value)) < 1e-9:
+        return f"{int(round(value)):,}".replace(",", ".")
+    return f"{value:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
 def plot(name: str, tiers: tuple[str, ...], styles: dict, metric, ylabel: str, table: list) -> None:
     data = [(engine, title, load(tiers, engine)) for engine, title in ENGINES]
     data = [d for d in data if d[2]]
@@ -115,6 +127,7 @@ def plot(name: str, tiers: tuple[str, ...], styles: dict, metric, ylabel: str, t
                         linestyle=line, linewidth=2, capsize=3)
             table += [[name, engine, suffix, c, m, min(v), max(v), len(v)] for c, m, v in zip(xs, med, values)]
         ax.set_xticks(range(len(levels)), [f"{c:,}".replace(",", ".") for c in levels])
+        ax.yaxis.set_major_formatter(ticker.FuncFormatter(vn_fmt))
         ax.set_xlabel("Số client")
         if ax is axes[0][0]:
             ax.set_ylabel(ylabel)
