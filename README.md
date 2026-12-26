@@ -43,6 +43,17 @@ Mỗi lượt đo được kiểm ba luật: **không âm kho, khớp sổ tồn
 | Đổi lược đồ (Docker trên một máy AWS, sơ bộ) | 159 | Mục 2.6, Phụ lục D | [`2.4-*`](results/official/README.md) |
 | Mốc nền (12 vCPU mỗi hệ) | 152 | Phụ lục C.1.1 | [`2.1-aws`](results/official/2.1-aws/) |
 
+### Báo cáo và phụ lục
+
+| Tài liệu | Nội dung |
+| :--- | :--- |
+| [Báo cáo chính (PDF)](docs/BaoCao_Nhom16.pdf) | Toàn văn báo cáo |
+| [Phụ lục A](https://docs.google.com/document/d/1tuwSdhGOqczBC76sgue1jkqTp92-qOtrCqPhb3AZhwI/edit?usp=sharing) | Kiến trúc, cơ chế hoạt động và triển khai MongoDB |
+| [Phụ lục B](https://docs.google.com/document/d/1ZjtvQ5f5nf7lIuxGuguv4_Z4PTLBw9P8cZZs6BXABeg/edit?usp=sharing) | Kiến trúc, cơ chế hoạt động và triển khai TiDB |
+| [Phụ lục C](https://docs.google.com/document/d/1GNyBCmPJHCge0VktsT61yvvi6fh3VLqrVwM3MWJOCNc/edit?usp=sharing) | Số liệu và bằng chứng bổ trợ cho Phần 2 |
+| [Phụ lục D](https://docs.google.com/document/d/1N58HDlE21rFKYCDXu71_wI41QkIqE_iqSgJykdiZWuk/edit?usp=sharing) | Đổi lược đồ trực tuyến trên MySQL, MongoDB và TiDB |
+| [Phụ lục E](https://docs.google.com/document/d/1Unsbh9ZOvYLZDy_O3vBjQzSFkqHh0wqIwg2YuUe1pUk/edit?usp=sharing) | Đối chiếu với kiến trúc Flash-sale thực tế và khả năng ứng dụng |
+
 ### Tra một con số trong báo cáo
 
 Trang [`docs/doi-chieu`](docs/doi-chieu/README.md) liệt kê từng con số trong các bảng chính của báo cáo, số tính lại từ dữ liệu gốc và link tới đúng các lượt đo. Bản dạng CSV: [`doi-chieu.csv`](results/official/doi-chieu.csv).
